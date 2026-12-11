@@ -1,1 +1,2423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weihnachtsmanns Code-Chaos – Point & Click Adventure</title>
+  <!-- Tailwind CSS für responsives Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Freundliche Adventure-Schriftarten -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 
+  <style>
+    :root {
+      --bg-night: #061121;
+      --gold-light: #fef08a;
+      --gold-main: #f59e0b;
+      --gold-deep: #b45309;
+      --xmas-red: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top center, #14324d 0%, #09172b 58%, #040b16 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+
+    /* =========================================================
+       SCHNEEFALL IM HINTERGRUND
+       ========================================================= */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      background: #ffffff;
+      border-radius: 50%;
+      opacity: 0.65;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-12px) translateX(0); }
+      50% { transform: translateY(52vh) translateX(16px); }
+      100% { transform: translateY(106vh) translateX(-12px); }
+    }
+
+    /* =========================================================
+       SVG-HOTSPOTS & ANIMATIONEN
+       ========================================================= */
+    .hotspot {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .hotspot:hover {
+      filter: drop-shadow(0 0 11px rgba(254, 240, 138, 0.92));
+      transform: scale(1.04);
+    }
+
+    .hotspot:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      55% { transform: rotate(6deg) scale(1.06); }
+      80% { transform: rotate(-3deg) scale(1.02); }
+    }
+    .animate-wiggle { animation: wiggle 0.42s ease-in-out; }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 12px #f59e0b); }
+      50% { transform: translateY(-7px) scale(1.08); filter: drop-shadow(0 0 24px #fef08a); }
+    }
+    .code-token {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: floatGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes bellFlash {
+      0% { filter: drop-shadow(0 0 0 #fef08a); transform: rotate(0deg); }
+      30% { filter: drop-shadow(0 0 20px #fef08a); transform: rotate(-16deg) scale(1.15); }
+      70% { filter: drop-shadow(0 0 20px #fef08a); transform: rotate(16deg) scale(1.15); }
+      100% { filter: drop-shadow(0 0 0 #fef08a); transform: rotate(0deg); }
+    }
+    .bell-ringing { animation: bellFlash 0.55s ease-in-out; }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.6); }
+      60% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .slot-filled { animation: slotPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 3.2s linear infinite;
+    }
+
+    @keyframes warmWave {
+      0%, 100% { opacity: 0.4; transform: translateX(0); }
+      50% { opacity: 1; transform: translateX(8px); }
+    }
+    .warm-air { animation: warmWave 0.9s ease-in-out infinite; }
+
+    /* =========================================================
+       FESTLICHE BUTTONS & INVENTAR
+       ========================================================= */
+    .btn-festive {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 20px rgba(220, 38, 38, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-festive:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #7f1d1d, 0 12px 24px rgba(220, 38, 38, 0.45);
+    }
+    .btn-festive:active { transform: translateY(2px); box-shadow: 0 2px 0 #7f1d1d; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #b45309, 0 12px 22px rgba(245, 158, 11, 0.48);
+    }
+    .btn-gold:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45309; }
+
+    .inv-item { transition: all 0.2s ease; }
+    .inv-item.selected {
+      border-color: #fde047 !important;
+      background: rgba(245, 158, 11, 0.26) !important;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.5);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    /* =========================================================
+       FLEXIBLES DIALOGFELD (WÄCHST MIT DEM TEXT)
+       ========================================================= */
+    .dialog-bubble {
+      height: auto;
+      min-height: 72px;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* =========================================================
+       VOLLBILD-MODALS (DIREKT AM BODY, KEIN ABSCHNEIDEN)
+       ========================================================= */
+    .fullscreen-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(6, 12, 24, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      animation: modalFadeIn 0.22s ease-out;
+    }
+    .fullscreen-modal-overlay.hidden { display: none !important; }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .level-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 730px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      background: linear-gradient(145deg, #0d233a 0%, #10322b 52%, #0a182b 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 26px;
+      box-shadow:
+        0 0 0 1px rgba(254, 240, 138, 0.28) inset,
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(245, 158, 11, 0.22);
+      padding: clamp(18px, 3vw, 28px);
+      animation: modalPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .puzzle-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 530px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      background: linear-gradient(155deg, #0f2238 0%, #0b1829 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      padding: clamp(18px, 3vw, 26px);
+      animation: modalPopIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .level-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (min-width: 600px) {
+      .level-modal-grid {
+        grid-template-columns: 205px 1fr;
+        gap: 26px;
+      }
+    }
+
+    .ornament-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .ornament-cap {
+      width: 34px;
+      height: 14px;
+      background: linear-gradient(90deg, #b45309, #fef08a, #b45309);
+      border-radius: 6px 6px 2px 2px;
+      margin-bottom: -16px;
+      z-index: 2;
+    }
+    .ornament-ball {
+      width: clamp(98px, 18vw, 130px);
+      height: clamp(98px, 18vw, 130px);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, #fef9c3 0%, #fbbf24 45%, #d97706 82%, #92400e 100%);
+      border: 4px solid #fef08a;
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.6), inset 0 -8px 16px rgba(120, 53, 15, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: ornamentPulse 2.3s ease-in-out infinite;
+    }
+    @keyframes ornamentPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 26px rgba(251, 191, 36, 0.52); }
+      50% { transform: scale(1.045); box-shadow: 0 0 42px rgba(254, 240, 138, 0.85); }
+    }
+    .ornament-char {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(3.1rem, 6vw, 4.25rem);
+      font-weight: 700;
+      color: #451a03;
+      line-height: 1;
+      text-shadow: 0 2px 0 rgba(254, 249, 195, 0.7);
+    }
+
+    /* =========================================================
+       KONFETTI FÜR FINALE & LEVEL 6
+       ========================================================= */
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      z-index: 10000;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(106vh) rotate(720deg); opacity: 0.2; }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4 relative">
+
+  <!-- Schneefall-Hintergrund -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       HAUPTSPIEL-CONTAINER
+       ========================================================= -->
+  <main id="game-screen" class="hidden relative z-10 w-full max-w-5xl flex flex-col gap-3">
+
+    <!-- OBERE LEISTE (HUD) -->
+    <header class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="font-display font-bold text-amber-300 text-sm sm:text-base hidden sm:inline">🎅 Code-Chaos</span>
+        <span id="hud-level-badge" class="bg-red-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow">
+          Level 1 von 6
+        </span>
+        <h2 id="hud-level-title" class="font-display font-semibold text-amber-100 text-sm sm:text-base m-0">
+          Die chaotische Geschenk-Werkstatt
+        </h2>
+      </div>
+
+      <!-- 6 Goldene Code-Slots (ungelöst = ?) -->
+      <div id="code-slots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Code-Fortschritt"></div>
+
+      <!-- Tipp & Sound Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="btn-hint" class="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Tipp vom Weihnachtsmann">
+          <span>💡</span> <span>Tipp</span>
+        </button>
+        <button id="btn-sound" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm px-3 py-2 rounded-xl transition cursor-pointer" title="Sound An/Aus" aria-label="Sound umschalten">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 16:9 SPIELFLÄCHE (SVG-SZENE) -->
+    <div class="relative w-full aspect-video bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/40 shadow-2xl">
+      <div id="scene-container" class="w-full h-full"></div>
+    </div>
+
+    <!-- UNTERE LEISTE (FLEXIBLES DIALOGFELD & INVENTAR) -->
+    <footer class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch shadow-xl">
+      <div class="md:col-span-7 lg:col-span-8 flex items-start sm:items-center gap-3">
+        <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800 border-2 border-amber-400/60 overflow-hidden flex items-center justify-center shadow">
+          <svg id="santa-portrait" viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true"></svg>
+        </div>
+        <div class="dialog-bubble flex-1 bg-slate-800/90 border border-slate-600/80 rounded-2xl px-4 py-2.5 sm:py-3 text-slate-100 text-sm sm:text-base leading-relaxed flex flex-col justify-center">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">Weihnachtsmann</span>
+          <p id="dialog-text" class="m-0">Los geht's! Schau dich genau um und klicke Gegenstände an!</p>
+        </div>
+      </div>
+
+      <div class="md:col-span-5 lg:col-span-4 bg-slate-950/60 border border-slate-700/80 rounded-2xl p-2.5 flex flex-col justify-center">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between gap-2">
+          <span>🎒 Inventar</span>
+          <span id="inv-hint" class="text-amber-300/90 font-normal normal-case text-[11px]"></span>
+        </span>
+        <div id="inventory-list" class="flex items-center gap-2 min-h-[46px] flex-wrap">
+          <span class="text-slate-500 text-xs italic">Noch nichts eingesammelt...</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       STARTBILDSCHIRM (VOLLBILD-MODAL AM BODY)
+       ========================================================= -->
+  <div id="start-screen" class="fullscreen-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="w-full max-w-2xl max-h-[calc(100dvh-28px)] overflow-y-auto bg-slate-900/95 border-2 border-amber-400/60 rounded-3xl p-6 sm:p-9 text-center shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-900/60 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-bold mb-4">
+        <span>🎄</span> Weihnachtliches Point-and-Click-Adventure <span>🎅</span>
+      </div>
+
+      <h1 id="start-title" class="font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 drop-shadow mb-3"
+          style="font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.15;">
+        Weihnachtsmanns Code-Chaos
+      </h1>
+
+      <div class="mx-auto w-32 h-32 sm:w-36 sm:h-36 my-3">
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl" aria-hidden="true">
+          <circle cx="100" cy="105" r="78" fill="#13314c" stroke="#f59e0b" stroke-width="5"/>
+          <path d="M48 82 Q95 10 155 62 L145 85 Z" fill="#dc2626"/>
+          <circle cx="158" cy="62" r="14" fill="#ffffff"/>
+          <rect x="44" y="72" width="112" height="22" rx="11" fill="#ffffff"/>
+          <circle cx="100" cy="112" r="42" fill="#fed7aa"/>
+          <circle cx="84" cy="105" r="5" fill="#1e293b"/>
+          <circle cx="116" cy="105" r="5" fill="#1e293b"/>
+          <circle cx="86" cy="103" r="1.8" fill="#ffffff"/>
+          <circle cx="118" cy="103" r="1.8" fill="#ffffff"/>
+          <circle cx="72" cy="118" r="7" fill="#f87171" opacity="0.5"/>
+          <circle cx="128" cy="118" r="7" fill="#f87171" opacity="0.5"/>
+          <circle cx="100" cy="116" r="8" fill="#ef4444"/>
+          <path d="M56 120 Q55 178 100 180 Q145 178 144 120 Q125 135 100 128 Q75 135 56 120 Z" fill="#ffffff"/>
+          <path d="M90 135 Q100 146 110 135" fill="none" stroke="#991b1b" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-6">
+        <strong class="text-amber-300">Ho, ho... oh nein!</strong> Der Weihnachtsmann hat alle
+        <strong>6 geheimen Zeichen</strong> seines Weihnachtscodes quer durch die Nordpol-Welt verloren!
+        Hilf ihm in <strong>6 abwechslungsreichen Levels</strong> – mit Maschinen-Reparatur, Glocken-Melodie,
+        Keks-Tresor, Sicherungskasten, Passwort-Rätsel und Symbol-Drehschloss – jedes einzelne Zeichen wiederzufinden!
+      </p>
+
+      <button id="btn-start" class="btn-festive text-white font-display text-xl sm:text-2xl font-bold px-8 py-3.5 rounded-2xl inline-flex items-center gap-3 cursor-pointer">
+        <span>🎁</span> Abenteuer starten! <span>✨</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VOLLBILD-MODAL: „BUCHSTABE / ZIFFER GEFUNDEN!“ (DIREKT AM BODY)
+       ========================================================= -->
+  <div id="level-complete-overlay" class="fullscreen-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="level-modal-card">
+      <div class="pointer-events-none select-none absolute top-3 right-4 text-amber-300/40 text-lg" aria-hidden="true">✦ ✧</div>
+      <div class="pointer-events-none select-none absolute bottom-3 left-4 text-amber-300/30 text-sm" aria-hidden="true">❄ ✦</div>
+
+      <div class="level-modal-grid">
+        <!-- Linke Spalte: Goldene Weihnachtskugel + Level-Badge -->
+        <div class="ornament-wrap">
+          <div id="overlay-level-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-red-600/40 border border-amber-300/60 text-amber-200 text-xs sm:text-sm font-bold tracking-wide">
+            ✨ Level 1 gelöst ✨
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="ornament-cap" aria-hidden="true"></div>
+            <div class="ornament-ball">
+              <span id="overlay-char" class="ornament-char">?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Überschrift, Spruch (ohne Spoiler), 6-Slot-Fortschritt, Button -->
+        <div class="flex flex-col gap-3.5 text-center sm:text-left">
+          <h3 id="overlay-title" class="font-display font-bold text-amber-100 m-0" style="font-size: clamp(1.35rem, 3vw, 1.85rem); line-height: 1.2;">
+            Buchstabe gefunden!
+          </h3>
+
+          <div class="bg-slate-950/70 border border-amber-400/35 rounded-2xl p-3.5 text-slate-100 flex items-start gap-2.5 text-left shadow-inner text-sm sm:text-base leading-relaxed">
+            <span class="text-2xl shrink-0 leading-none mt-0.5" aria-hidden="true">🎅</span>
+            <p id="overlay-quote" class="m-0 font-medium"></p>
+          </div>
+
+          <div class="flex flex-col items-center sm:items-start gap-1.5">
+            <span class="text-[11px] uppercase tracking-widest text-amber-300/90 font-bold">
+              Dein Code-Fortschritt
+            </span>
+            <div id="overlay-progress-slots" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center sm:justify-start"></div>
+          </div>
+
+          <button id="btn-next-level" class="btn-gold font-display font-bold text-base sm:text-lg px-6 py-3 rounded-2xl cursor-pointer w-full mt-1">
+            Weiter zum nächsten Level ➜
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERAKTIVES RÄTSEL-MODAL (KEYPAD / SICHERUNG / PASSWORT / DREHSCHLOSS)
+       ========================================================= -->
+  <div id="puzzle-modal" class="fullscreen-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-modal-title">
+    <div class="puzzle-modal-card">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 id="puzzle-modal-title" class="font-display font-bold text-xl sm:text-2xl text-amber-200 m-0">Rätsel</h3>
+        <button id="puzzle-modal-close" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-lg flex items-center justify-center cursor-pointer" title="Schließen (Esc)">
+          ✕
+        </button>
+      </div>
+      <div id="puzzle-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GEWINNBILDSCHIRM (VOLLBILD-MODAL AM BODY)
+       ========================================================= -->
+  <div id="win-screen" class="fullscreen-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="w-full max-w-2xl max-h-[calc(100dvh-28px)] overflow-y-auto bg-slate-900/95 border-2 border-amber-400 rounded-3xl p-6 sm:p-10 text-center shadow-2xl">
+      <div class="mx-auto w-28 h-28 sm:w-32 sm:h-32 mb-2">
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl" aria-hidden="true">
+          <circle cx="100" cy="105" r="78" fill="#14532d" stroke="#fde047" stroke-width="5"/>
+          <path d="M48 82 Q95 10 155 62 L145 85 Z" fill="#dc2626"/>
+          <circle cx="158" cy="62" r="14" fill="#ffffff"/>
+          <rect x="44" y="72" width="112" height="22" rx="11" fill="#ffffff"/>
+          <circle cx="100" cy="112" r="42" fill="#fed7aa"/>
+          <path d="M76 104 Q84 96 92 104" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M108 104 Q116 96 124 104" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="100" cy="116" r="8" fill="#ef4444"/>
+          <path d="M56 120 Q55 178 100 180 Q145 178 144 120 Q125 135 100 128 Q75 135 56 120 Z" fill="#ffffff"/>
+          <path d="M84 132 Q100 154 116 132 Z" fill="#991b1b"/>
+        </svg>
+      </div>
+
+      <h1 id="win-title" class="font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 mb-3"
+          style="font-size: clamp(1.75rem, 4.5vw, 2.8rem); line-height: 1.15;">
+        Schöne Weihnachten und schöne Feiertage!
+      </h1>
+
+      <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-6 max-w-lg mx-auto">
+        „Ho, ho, ho! Was für eine Spitzenleistung! Du hast alle 6 geheimen Zeichen meines Codes wiedergefunden
+        und das Weihnachtsfest gerettet. Mach es dir gemütlich, genieß die Plätzchen und hab wundervolle Feiertage!“
+      </p>
+
+      <!-- 6 Goldene Code-Boxen (erst hier im Finale vollständig angezeigt) -->
+      <div class="bg-slate-950/85 border-2 border-amber-400/75 rounded-2xl p-4 sm:p-5 mb-6 max-w-lg mx-auto shadow-inner">
+        <div class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-3">
+          Dein vollständiger Geheimcode
+        </div>
+        <div id="win-code-boxes" class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-copy-code" class="btn-gold font-display font-bold text-lg px-7 py-3.5 rounded-2xl inline-flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto">
+          <span>📋</span> <span id="copy-btn-text">Code kopieren</span>
+        </button>
+        <button id="btn-restart" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-display font-bold text-lg px-7 py-3.5 rounded-2xl inline-flex items-center justify-center gap-2 cursor-pointer transition w-full sm:w-auto">
+          <span>🔄</span> Nochmal spielen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SPIELLOGIK, 6 LEVELS, 4 MINI-SPIELE & WEB AUDIO API
+       ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 1. WEB AUDIO API SOUND-ENGINE
+     *************************************************************************/
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+
+      playTone(freq, type = 'sine', duration = 0.14, volume = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      click() { this.playTone(540, 'triangle', 0.07, 0.11); },
+
+      pickup() {
+        this.playTone(659.25, 'sine', 0.12, 0.14, 0);
+        this.playTone(880, 'sine', 0.18, 0.15, 0.08);
+      },
+
+      action() {
+        this.playTone(440, 'triangle', 0.11, 0.13, 0);
+        this.playTone(554.37, 'triangle', 0.11, 0.13, 0.08);
+        this.playTone(659.25, 'sine', 0.22, 0.15, 0.16);
+      },
+
+      bell(pitchIndex) {
+        // 0 = Rudolph (C5), 1 = Donner (E5), 2 = Blitz (G5)
+        const freqs = [523.25, 659.25, 783.99];
+        const f = freqs[pitchIndex] || 587.33;
+        this.playTone(f, 'sine', 0.45, 0.18, 0);
+        this.playTone(f * 2, 'triangle', 0.25, 0.07, 0.01);
+      },
+
+      error() {
+        this.playTone(170, 'sawtooth', 0.18, 0.13, 0);
+        this.playTone(135, 'sawtooth', 0.24, 0.13, 0.12);
+      },
+
+      fuseBlow() {
+        this.playTone(110, 'sawtooth', 0.12, 0.2, 0);
+        this.playTone(75, 'square', 0.25, 0.18, 0.06);
+      },
+
+      melt() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.45);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      },
+
+      boing() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(410, now + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.24);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      },
+
+      found() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
+          this.playTone(n, 'triangle', 0.22, 0.16, i * 0.095)
+        );
+      },
+
+      fanfare() {
+        const melody = [
+          [659.25, 0.0, 0.14], [659.25, 0.15, 0.14], [659.25, 0.30, 0.28],
+          [659.25, 0.62, 0.14], [659.25, 0.77, 0.14], [659.25, 0.92, 0.28],
+          [659.25, 1.24, 0.14], [783.99, 1.39, 0.14], [523.25, 1.54, 0.18],
+          [587.33, 1.74, 0.14], [659.25, 1.90, 0.45]
+        ];
+        melody.forEach(([f, d, dur]) => this.playTone(f, 'triangle', dur, 0.15, d));
+      }
+    };
+
+    /*************************************************************************
+     * 2. LEVEL-METADATEN (STRENG OHNE SPOILER IN ALLEN TEXTEN!)
+     *************************************************************************/
+    const TARGET_CODE = ['H', 'H', '9', 'Y', 'E', '6'];
+
+    const LEVELS = [
+      {
+        id: 1,
+        char: TARGET_CODE[0],
+        kind: 'Buchstabe',
+        title: 'Die chaotische Geschenk-Werkstatt',
+        intro: 'Willkommen in meiner Werkstatt! Die Geschenk-Verpackungsmaschine klemmt – dabei steckt in ihr der erste Buchstabe meines geheimen Codes! Lass sie uns wieder flottmachen!',
+        winQuote: 'Ho, ho, ho! Du hast den ersten Buchstaben ergattert! So fängt eine echte Rettungsmission an!'
+      },
+      {
+        id: 2,
+        char: TARGET_CODE[1],
+        kind: 'Buchstabe',
+        title: 'Der Rentier-Stall',
+        intro: 'Im Rentier-Stall ist der nächste Buchstabe in der Futtertruhe eingeschlossen! Wecke erst Rudolph auf, damit wir den geheimen Stall-Reim lesen können.',
+        winQuote: 'Fantastisch! Der zweite Buchstabe ist gesichert – musikalische Rentiere sind eben die besten Helfer!'
+      },
+      {
+        id: 3,
+        char: TARGET_CODE[2],
+        kind: 'Ziffer',
+        title: 'Die Weihnachtsbäckerei',
+        intro: 'Mmmh, Lebkuchenduft! Hier in der Backstube ist eine geheime Ziffer im massiven Keks-Tresor verschlossen. Zähle die Hinweise im Raum, um die Tresor-PIN herauszufinden!',
+        winQuote: 'Großartig! Diese Ziffer war wirklich knusprig versteckt – du hast einen echten Spürsinn!'
+      },
+      {
+        id: 4,
+        char: TARGET_CODE[3],
+        kind: 'Buchstabe',
+        title: 'Die vereiste Schlitten-Garage',
+        intro: 'Brrr! Das vierte Zeichen – ein wichtiger Buchstabe – steckt vorn am Schlitten in einem dicken Eisblock! Wir müssen den Turbo-Heizlüfter zum Laufen bringen, ohne die Sicherung rauszuhauen.',
+        winQuote: 'Wunderbar aufgetaut! Dieser Buchstabe glänzt wieder wie frisch poliert – weiter geht’s!'
+      },
+      {
+        id: 5,
+        char: TARGET_CODE[4],
+        kind: 'Buchstabe',
+        title: 'Das verschneite Dach',
+        intro: 'Hoch oben auf dem Dach! Der nächste Buchstabe wartet in der Schornstein-Klappe – doch die ist erstens zugeschneit und zweitens mit einem sprechenden Rätsel-Schloss gesichert.',
+        winQuote: 'Erstklassig geraten! Auch diesen Buchstaben haben wir im Sack – nur noch ein einziges Zeichen fehlt!'
+      },
+      {
+        id: 6,
+        char: TARGET_CODE[5],
+        kind: 'Ziffer',
+        title: 'Das festliche Wohnzimmer',
+        intro: 'Das große Finale! Mach das Wohnzimmer weihnachtlich bereit, sammle die drei Symbol-Hinweise und knacke das Drehschloss am großen Master-Geschenk für die letzte Ziffer!',
+        winQuote: 'JAAA! Du hast auch die letzte Ziffer befreit! Alle sechs Zeichen sind komplett – Weihnachten ist gerettet!'
+      }
+    ];
+
+    const state = {
+      currentLevelIdx: 0,
+      foundChars: [null, null, null, null, null, null],
+      inventory: [],
+      selectedItemId: null,
+      charCollected: false,
+      activePuzzleModal: null,
+      l1: { giftsMoved: false, gearTaken: false, toolboxOpen: false, oilTaken: false, gearInstalled: false, oiled: false, leverPulled: false },
+      l2: { haySearched: false, carrotTaken: false, rudolphAwake: false, noteRead: false, bellSeq: [], chestOpen: false },
+      l3: { ovenOpen: false, matchesTaken: false, candlesLit: false, clothTaken: false, windowCleaned: false, safeOpen: false, keypadInput: '' },
+      l4: {
+        cablePlugged: false,
+        powerReady: false,
+        iceMelted: false,
+        switches: [
+          { id: 'lights', name: 'Lichterkette-Overkill', watts: 450, on: true, icon: '✨' },
+          { id: 'cocoa', name: 'Kakao-Brunnen', watts: 350, on: true, icon: '☕' },
+          { id: 'disco', name: 'Rentier-Disco-Kugel', watts: 300, on: true, icon: '🪩' },
+          { id: 'whirlpool', name: 'Glühwein-Whirlpool', watts: 400, on: true, icon: '🛁' },
+          { id: 'heater', name: 'Turbo-Heizlüfter', watts: 800, on: false, icon: '🔥' }
+        ]
+      },
+      l5: { shovelTaken: false, snowCleared: false, lockSolved: false },
+      l6: { starTaken: false, treeLit: false, cookiesTaken: false, cookiesPlaced: false, stockingChecked: false, chestOpen: false, wheels: [0, 0, 0] }
+    };
+
+    /*************************************************************************
+     * 3. DOM-REFERENZEN & UI-HILFSFUNKTIONEN
+     *************************************************************************/
+    const els = {
+      startScreen: document.getElementById('start-screen'),
+      gameScreen: document.getElementById('game-screen'),
+      winScreen: document.getElementById('win-screen'),
+      winCodeBoxes: document.getElementById('win-code-boxes'),
+      hudBadge: document.getElementById('hud-level-badge'),
+      hudTitle: document.getElementById('hud-level-title'),
+      codeSlots: document.getElementById('code-slots'),
+      sceneContainer: document.getElementById('scene-container'),
+      dialogText: document.getElementById('dialog-text'),
+      santaPortrait: document.getElementById('santa-portrait'),
+      inventoryList: document.getElementById('inventory-list'),
+      invHint: document.getElementById('inv-hint'),
+      overlay: document.getElementById('level-complete-overlay'),
+      overlayLevelBadge: document.getElementById('overlay-level-badge'),
+      overlayChar: document.getElementById('overlay-char'),
+      overlayTitle: document.getElementById('overlay-title'),
+      overlayProgressSlots: document.getElementById('overlay-progress-slots'),
+      overlayQuote: document.getElementById('overlay-quote'),
+      btnNext: document.getElementById('btn-next-level'),
+      btnSound: document.getElementById('btn-sound'),
+      btnCopy: document.getElementById('btn-copy-code'),
+      copyBtnText: document.getElementById('copy-btn-text'),
+      puzzleModal: document.getElementById('puzzle-modal'),
+      puzzleModalTitle: document.getElementById('puzzle-modal-title'),
+      puzzleModalBody: document.getElementById('puzzle-modal-body'),
+      puzzleModalClose: document.getElementById('puzzle-modal-close')
+    };
+
+    function setSantaMood(mood = 'normal') {
+      let mouth = '<path d="M42 70 Q50 77 58 70" fill="none" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>';
+      let eyes = '<circle cx="40" cy="52" r="3.5" fill="#1e293b"/><circle cx="60" cy="52" r="3.5" fill="#1e293b"/>';
+
+      if (mood === 'happy') {
+        mouth = '<path d="M39 68 Q50 81 61 68 Z" fill="#991b1b"/>';
+        eyes = '<path d="M36 53 Q40 48 44 53" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><path d="M56 53 Q60 48 64 53" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>';
+      } else if (mood === 'surprised') {
+        mouth = '<circle cx="50" cy="73" r="5" fill="#991b1b"/>';
+        eyes = '<circle cx="40" cy="51" r="4.5" fill="#1e293b"/><circle cx="60" cy="51" r="4.5" fill="#1e293b"/><circle cx="41" cy="49.5" r="1.5" fill="#fff"/><circle cx="61" cy="49.5" r="1.5" fill="#fff"/>';
+      } else if (mood === 'ouch') {
+        mouth = '<path d="M42 74 Q50 68 58 74" fill="none" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>';
+        eyes = '<path d="M36 50 L44 55 M44 50 L36 55" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/><path d="M56 50 L64 55 M64 50 L56 55" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>';
+      }
+
+      els.santaPortrait.innerHTML = `
+        <rect width="100" height="100" fill="#13314c"/>
+        <path d="M22 40 Q50 5 80 30 L74 42 Z" fill="#dc2626"/>
+        <circle cx="82" cy="30" r="7" fill="#ffffff"/>
+        <rect x="20" y="36" width="60" height="12" rx="6" fill="#ffffff"/>
+        <circle cx="50" cy="56" r="24" fill="#fed7aa"/>
+        ${eyes}
+        <circle cx="50" cy="59" r="4.5" fill="#ef4444"/>
+        <path d="M26 60 Q26 92 50 93 Q74 92 74 60 Q62 68 50 64 Q38 68 26 60 Z" fill="#ffffff"/>
+        ${mouth}
+      `;
+    }
+
+    function setDialog(text, mood = 'normal') {
+      els.dialogText.textContent = text;
+      setSantaMood(mood);
+    }
+
+    function renderCodeSlots() {
+      els.codeSlots.innerHTML = state.foundChars.map((ch) => {
+        const isFilled = ch !== null;
+        return `
+          <div class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl flex items-center justify-center font-display font-bold text-lg sm:text-xl border-2 transition-all
+            ${isFilled
+              ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 border-yellow-200 shadow-lg slot-filled'
+              : 'bg-slate-800/80 text-slate-400 border-slate-600/80'}">
+            ${isFilled ? ch : '?'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToInventory(item) {
+      if (state.inventory.some(i => i.id === item.id)) return;
+      state.inventory.push(item);
+      state.selectedItemId = item.id;
+      SoundEngine.pickup();
+      renderInventory();
+    }
+
+    function removeFromInventory(itemId) {
+      state.inventory = state.inventory.filter(i => i.id !== itemId);
+      if (state.selectedItemId === itemId) {
+        state.selectedItemId = state.inventory.length ? state.inventory[0].id : null;
+      }
+      renderInventory();
+    }
+
+    function hasInInventory(itemId) {
+      return state.inventory.some(i => i.id === itemId);
+    }
+
+    function renderInventory() {
+      if (!state.inventory.length) {
+        els.inventoryList.innerHTML = '<span class="text-slate-500 text-xs italic">Leer – klicke Gegenstände in der Szene an!</span>';
+        els.invHint.textContent = '';
+        return;
+      }
+
+      els.invHint.textContent = state.selectedItemId ? 'Ausgewählt (oder direkt aufs Ziel klicken)' : 'Zum Auswählen anklicken';
+      els.inventoryList.innerHTML = state.inventory.map(item => `
+        <button data-inv-id="${item.id}" class="inv-item ${state.selectedItemId === item.id ? 'selected' : ''} flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-white text-xs sm:text-sm font-bold cursor-pointer">
+          <span class="text-base">${item.icon}</span>
+          <span>${item.name}</span>
+        </button>
+      `).join('');
+
+      els.inventoryList.querySelectorAll('[data-inv-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundEngine.click();
+          const id = btn.getAttribute('data-inv-id');
+          state.selectedItemId = (state.selectedItemId === id) ? null : id;
+          renderInventory();
+          if (state.selectedItemId) {
+            const it = state.inventory.find(x => x.id === id);
+            setDialog(`Du hältst „${it.name}“ bereit. Klicke jetzt auf das passende Ziel in der Szene!`, 'normal');
+          }
+        });
+      });
+    }
+
+    function triggerWiggle(el) {
+      if (!el) return;
+      el.classList.remove('animate-wiggle');
+      void el.offsetWidth;
+      el.classList.add('animate-wiggle');
+    }
+
+    function openPuzzleModal(type, title, htmlContent) {
+      state.activePuzzleModal = type;
+      els.puzzleModalTitle.textContent = title;
+      els.puzzleModalBody.innerHTML = htmlContent;
+      els.puzzleModal.classList.remove('hidden');
+    }
+
+    function closePuzzleModal() {
+      state.activePuzzleModal = null;
+      els.puzzleModal.classList.add('hidden');
+      els.puzzleModalBody.innerHTML = '';
+    }
+
+    /*************************************************************************
+     * 4. LEVEL-STEUERUNG & KONTEXTABHÄNGIGE TIPPS (OHNE SPOILER!)
+     *************************************************************************/
+    function resetLevelFlags() {
+      state.l1 = { giftsMoved: false, gearTaken: false, toolboxOpen: false, oilTaken: false, gearInstalled: false, oiled: false, leverPulled: false };
+      state.l2 = { haySearched: false, carrotTaken: false, rudolphAwake: false, noteRead: false, bellSeq: [], chestOpen: false };
+      state.l3 = { ovenOpen: false, matchesTaken: false, candlesLit: false, clothTaken: false, windowCleaned: false, safeOpen: false, keypadInput: '' };
+      state.l4 = {
+        cablePlugged: false, powerReady: false, iceMelted: false,
+        switches: [
+          { id: 'lights', name: 'Lichterkette-Overkill', watts: 450, on: true, icon: '✨' },
+          { id: 'cocoa', name: 'Kakao-Brunnen', watts: 350, on: true, icon: '☕' },
+          { id: 'disco', name: 'Rentier-Disco-Kugel', watts: 300, on: true, icon: '🪩' },
+          { id: 'whirlpool', name: 'Glühwein-Whirlpool', watts: 400, on: true, icon: '🛁' },
+          { id: 'heater', name: 'Turbo-Heizlüfter', watts: 800, on: false, icon: '🔥' }
+        ]
+      };
+      state.l5 = { shovelTaken: false, snowCleared: false, lockSolved: false };
+      state.l6 = { starTaken: false, treeLit: false, cookiesTaken: false, cookiesPlaced: false, stockingChecked: false, chestOpen: false, wheels: [0, 0, 0] };
+    }
+
+    function loadLevel(idx) {
+      state.currentLevelIdx = idx;
+      state.inventory = [];
+      state.selectedItemId = null;
+      state.charCollected = false;
+      closePuzzleModal();
+      els.overlay.classList.add('hidden');
+
+      const lvl = LEVELS[idx];
+      els.hudBadge.textContent = `Level ${lvl.id} von 6`;
+      els.hudTitle.textContent = lvl.title;
+
+      renderCodeSlots();
+      renderInventory();
+      setDialog(lvl.intro, 'normal');
+      renderScene(lvl.id);
+    }
+
+    function getDynamicHint() {
+      const id = LEVELS[state.currentLevelIdx].id;
+      if (id === 1) {
+        const s = state.l1;
+        if (!s.giftsMoved) return 'Räume zuerst den umgekippten Geschenkstapel links weg – vielleicht liegt dahinter ein wichtiges Bauteil!';
+        if (!s.gearTaken) return 'Da blitzt ein goldenes Zahnrad auf dem Boden! Klick es an, um es einzusammeln.';
+        if (!s.gearInstalled) return 'Setze das goldene Zahnrad in die offene Zahnrad-Lücke der Verpackungsmaschine ein!';
+        if (!s.toolboxOpen) return 'Die Maschine quietscht gewaltig! Öffne die rote Werkzeugkiste rechts.';
+        if (!s.oilTaken) return 'Schnapp dir die Ölkanne aus der offenen Werkzeugkiste!';
+        if (!s.oiled) return 'Benutze die Ölkanne an der Verpackungsmaschine, damit alles rundläuft!';
+        if (!s.leverPulled) return 'Perfekt geölt! Zieh jetzt am großen roten Start-Hebel an der Maschine!';
+        return 'Klicke die leuchtende Kapsel im Ausgabeschacht an, um den ersten Buchstaben einzusammeln!';
+      }
+      if (id === 2) {
+        const s = state.l2;
+        if (!s.haySearched) return 'Wühle mal im großen Heuhaufen links – vielleicht versteckt sich dort ein Rentier-Snack!';
+        if (!s.carrotTaken) return 'Nimm die leuchtende goldene Möhre aus dem Heuhaufen!';
+        if (!s.rudolphAwake) return 'Gib Rudolph (links) die goldene Möhre, damit er aufwacht und den Stall-Reim freigibt!';
+        if (!s.noteRead) return 'Lies den Stall-Reim an der Holzwand hinter Rudolph!';
+        if (!s.chestOpen) return 'Läute die 3 Stall-Glocken genau nach dem Reim: 1. Rudolph → 2. Donner → 3. Blitz!';
+        return 'Die Futtertruhe ist offen! Klicke das leuchtende Zeichen an!';
+      }
+      if (id === 3) {
+        const s = state.l3;
+        if (!s.ovenOpen) return 'Öffne die Backofen-Klappe und zähle die lachenden Lebkuchenmänner!';
+        if (!s.matchesTaken) return 'Sammle die Streichhölzer auf der Theke ein!';
+        if (!s.candlesLit) return 'Zünde mit den Streichhölzern den Kerzenständer an und zähle, wie viele Kerzen brennen!';
+        if (!s.clothTaken) return 'Nimm das Geschirrtuch von der Theke!';
+        if (!s.windowCleaned) return 'Wische mit dem Geschirrtuch das vereiste Fenster sauber und zähle die Sterne draußen!';
+        if (!s.safeOpen) return 'Klicke den Keks-Tresor an und gib die 3 gezählten Zahlen in der Reihenfolge Lebkuchen – Kerze – Stern ein!';
+        return 'Der Keks-Tresor ist offen! Klicke die leuchtende Ziffer an!';
+      }
+      if (id === 4) {
+        const s = state.l4;
+        if (!s.cablePlugged) return 'Stecke zuerst das lose Stromkabel des Heizlüfters in die Steckdose!';
+        if (!s.powerReady) return 'Öffne den Sicherungskasten: Schalte alle unnötigen Stromfresser AUS, damit der 800-W-Heizlüfter unter 1000 W laufen kann!';
+        if (!s.iceMelted) return 'Strom steht bereit! Klicke den Turbo-Heizlüfter im Raum an, um den Eisblock zu schmelzen!';
+        return 'Der Eisblock ist geschmolzen! Klicke das leuchtende Zeichen an!';
+      }
+      if (id === 5) {
+        const s = state.l5;
+        if (!s.shovelTaken) return 'Sammle die rote Schneeschaufel am Dachrand links ein!';
+        if (!s.snowCleared) return 'Schippe mit der Schneeschaufel den Schneehaufen auf dem Schornstein weg!';
+        if (!s.lockSolved) return 'Klicke das sprechende Messing-Schloss an! Wer trägt eine Karotte im Gesicht und schmilzt in der Sonne?';
+        return 'Die Schornstein-Klappe ist offen! Klicke den leuchtenden Buchstaben an!';
+      }
+      if (id === 6) {
+        const s = state.l6;
+        if (!s.starTaken) return 'Sammle den goldenen Weihnachtsbaum-Stern oben vom Kaminsims ein!';
+        if (!s.treeLit) return 'Setze den goldenen Stern auf die Spitze des Weihnachtsbaums!';
+        if (!s.cookiesTaken) return 'Nimm den Keksteller von der Kommode rechts!';
+        if (!s.cookiesPlaced) return 'Stell den Keksteller auf den Tisch neben das Glas Milch!';
+        if (!s.stockingChecked) return 'Schau dir noch den Weihnachtsstrumpf am Kamin an – er verrät das mittlere Symbol!';
+        if (!s.chestOpen) return 'Klicke das große Master-Geschenk an und stelle die 3 Symbole ein: Glocke 🔔 – Zuckerstange 🍬 – Keks 🍪!';
+        return 'Das Master-Geschenk ist offen! Klicke das letzte leuchtende Zeichen an!';
+      }
+      return 'Schau dich genau um!';
+    }
+
+    function collectChar() {
+      if (state.charCollected) return;
+      state.charCollected = true;
+      const lvl = LEVELS[state.currentLevelIdx];
+      state.foundChars[state.currentLevelIdx] = lvl.char;
+
+      SoundEngine.found();
+      renderCodeSlots();
+      setDialog(`Juhu! Du hast ${lvl.kind === 'Ziffer' ? 'eine geheime Ziffer' : 'einen geheimen Buchstaben'} eingesammelt!`, 'happy');
+
+      // Erfolgs-Modal befüllen (Zeichen NUR in der goldenen Kugel & den Slots – NICHT im Text!)
+      els.overlayLevelBadge.textContent = `✨ Level ${lvl.id} gelöst ✨`;
+      els.overlayChar.textContent = lvl.char;
+      els.overlayTitle.textContent = `${lvl.kind} gefunden!`;
+      els.overlayQuote.textContent = `„${lvl.winQuote}“`;
+
+      els.overlayProgressSlots.innerHTML = state.foundChars.map((ch, idx) => {
+        const isFilled = ch !== null;
+        const isCurrent = idx === state.currentLevelIdx;
+        return `
+          <div class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl flex items-center justify-center font-display font-bold text-lg sm:text-xl border-2 transition-all
+            ${isCurrent
+              ? 'bg-gradient-to-b from-yellow-200 to-amber-400 text-amber-950 border-white shadow-lg scale-110'
+              : isFilled
+                ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 border-yellow-200 shadow'
+                : 'bg-slate-900/80 text-slate-400 border-slate-600/80'}">
+            ${isFilled ? ch : '?'}
+          </div>
+        `;
+      }).join('');
+
+      els.btnNext.textContent = state.currentLevelIdx < LEVELS.length - 1
+        ? 'Weiter zum nächsten Level ➜'
+        : 'Zum großen Finale! 🎄✨';
+      els.overlay.classList.remove('hidden');
+    }
+
+    function showWinScreen() {
+      els.overlay.classList.add('hidden');
+      els.gameScreen.classList.add('hidden');
+      els.winCodeBoxes.innerHTML = TARGET_CODE.map(ch => `
+        <span class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 border-2 border-yellow-200 font-display font-bold text-3xl sm:text-4xl flex items-center justify-center shadow-lg">${ch}</span>
+      `).join('');
+      els.winScreen.classList.remove('hidden');
+      SoundEngine.fanfare();
+      launchConfetti();
+    }
+
+    /*************************************************************************
+     * 5. DIE 6 INTERAKTIVEN SVG-SZENEN (KEINE SPOILER-ZEICHEN VOR LÖSUNG!)
+     *************************************************************************/
+    function renderScene(levelId) {
+      let svg = '';
+      if (levelId === 1) svg = getLevel1SVG();
+      else if (levelId === 2) svg = getLevel2SVG();
+      else if (levelId === 3) svg = getLevel3SVG();
+      else if (levelId === 4) svg = getLevel4SVG();
+      else if (levelId === 5) svg = getLevel5SVG();
+      else if (levelId === 6) svg = getLevel6SVG();
+
+      els.sceneContainer.innerHTML = svg;
+      bindSceneEvents(levelId);
+    }
+
+    /* --- LEVEL 1: DIE CHAOTISCHE GESCHENK-WERKSTATT --- */
+    function getLevel1SVG() {
+      const s = state.l1;
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="390" fill="#5c3a21"/>
+        <rect y="390" width="960" height="150" fill="#3e2723"/>
+        <line x1="0" y1="390" x2="960" y2="390" stroke="#271815" stroke-width="6"/>
+
+        <!-- Ablenkung 1: Notizzettel "Don't panic" -->
+        <g id="l1-note" class="hotspot">
+          <rect x="75" y="75" width="125" height="90" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="3" transform="rotate(-4 135 120)"/>
+          <text x="137" y="114" text-anchor="middle" font-family="Fredoka" font-size="17" font-weight="bold" fill="#78350f">Don't</text>
+          <text x="137" y="136" text-anchor="middle" font-family="Fredoka" font-size="17" font-weight="bold" fill="#dc2626">panic!</text>
+        </g>
+
+        <!-- Geschenk-Verpackungsmaschine in der Mitte -->
+        <g id="l1-machine" class="hotspot">
+          <rect x="325" y="145" width="275" height="245" rx="18" fill="#334155" stroke="#94a3b8" stroke-width="5"/>
+          <rect x="350" y="165" width="225" height="44" rx="8" fill="#0f172a"/>
+          <text x="462" y="194" text-anchor="middle" font-family="Fredoka" font-size="18" fill="${s.oiled ? '#4ade80' : '#fbbf24'}">
+            ${s.leverPulled ? 'KAPSEL BEREIT! ✨' : s.oiled ? 'BEREIT! HEBEL ZIEHEN' : s.gearInstalled ? 'QUIETSCH! ÖL FEHLT' : 'ZAHNRAD FEHLT'}
+          </text>
+          <!-- Zahnrad-Lücke -->
+          <rect x="370" y="232" width="110" height="110" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
+          ${s.gearInstalled ? `
+            <g class="${s.oiled ? 'gear-spin' : ''}">
+              <circle cx="425" cy="287" r="32" fill="#f59e0b" stroke="#b45309" stroke-width="6" stroke-dasharray="12 6"/>
+              <circle cx="425" cy="287" r="12" fill="#1e293b"/>
+            </g>
+          ` : `
+            <circle cx="425" cy="287" r="10" fill="#475569"/>
+            <text x="425" y="332" text-anchor="middle" font-size="13" fill="#94a3b8">Lücke offen</text>
+          `}
+          <!-- Ausgabeschacht -->
+          <rect x="502" y="272" width="76" height="76" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+        </g>
+
+        <!-- Großer roter Start-Hebel -->
+        <g id="l1-lever" class="hotspot">
+          <rect x="600" y="242" width="22" height="65" rx="6" fill="#475569"/>
+          ${!s.leverPulled ? `
+            <line x1="611" y1="262" x2="656" y2="212" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="660" cy="208" r="18" fill="#ef4444" stroke="#fef08a" stroke-width="3"/>
+          ` : `
+            <line x1="611" y1="282" x2="656" y2="332" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="660" cy="336" r="18" fill="#22c55e" stroke="#fef08a" stroke-width="3"/>
+          `}
+        </g>
+
+        <!-- Leuchtende Kapsel (kein Spoiler-Zeichen sichtbar!) -->
+        ${s.leverPulled && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="540" cy="310" r="30" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="540" y="321" text-anchor="middle" font-family="Fredoka" font-size="34" font-weight="bold" fill="#92400e">✨</text>
+          </g>
+        ` : ''}
+
+        <!-- Umgekippter Geschenkstapel links & goldenes Zahnrad dahinter -->
+        ${s.giftsMoved && !s.gearTaken ? `
+          <g id="l1-gear" class="hotspot">
+            <circle cx="155" cy="430" r="28" fill="#f59e0b" stroke="#fef08a" stroke-width="5" stroke-dasharray="11 5"/>
+            <circle cx="155" cy="430" r="10" fill="#3e2723"/>
+          </g>
+        ` : ''}
+
+        <g id="l1-gifts" class="hotspot" transform="${s.giftsMoved ? 'translate(-85, -10) rotate(-6 150 400)' : ''}">
+          <rect x="95" y="355" width="95" height="82" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="4"/>
+          <rect x="136" y="355" width="14" height="82" fill="#fde047"/>
+          <rect x="165" y="378" width="72" height="62" rx="8" fill="#16a34a" stroke="#fff" stroke-width="3"/>
+          <rect x="122" y="302" width="68" height="54" rx="8" fill="#2563eb" stroke="#fde047" stroke-width="3"/>
+        </g>
+
+        <!-- Werkzeugkiste rechts & Ölkanne -->
+        <g id="l1-toolbox" class="hotspot">
+          <rect x="725" y="365" width="165" height="90" rx="10" fill="#b91c1c" stroke="#7f1d1d" stroke-width="4"/>
+          ${!s.toolboxOpen ? `
+            <rect x="720" y="350" width="175" height="24" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+            <rect x="785" y="335" width="45" height="16" rx="5" fill="none" stroke="#cbd5e1" stroke-width="5"/>
+          ` : `
+            <rect x="720" y="295" width="175" height="22" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="3" transform="rotate(-14 720 350)"/>
+            <rect x="738" y="370" width="138" height="36" rx="6" fill="#1e293b"/>
+          `}
+        </g>
+        ${s.toolboxOpen && !s.oilTaken ? `
+          <g id="l1-oil" class="hotspot">
+            <rect x="785" y="340" width="46" height="44" rx="8" fill="#eab308" stroke="#fef08a" stroke-width="3"/>
+            <path d="M831 350 L856 328" stroke="#eab308" stroke-width="7" stroke-linecap="round"/>
+            <text x="808" y="368" text-anchor="middle" font-size="14" font-weight="bold" fill="#451a03">ÖL</text>
+          </g>
+        ` : ''}
+
+        <!-- Ablenkung 2: Wichtel mit riesigem Kaffeebecher -->
+        <g id="l1-elf" class="hotspot">
+          <ellipse cx="815" cy="248" rx="32" ry="38" fill="#15803d"/>
+          <circle cx="815" cy="198" r="24" fill="#fed7aa"/>
+          <path d="M789 187 Q815 140 849 177 L839 192 Z" fill="#16a34a"/>
+          <rect x="838" y="218" width="48" height="52" rx="6" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
+          <path d="M886 230 Q904 230 904 244 Q904 258 886 258" fill="none" stroke="#dc2626" stroke-width="6"/>
+          <text x="862" y="248" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">XXL</text>
+        </g>
+      </svg>`;
+    }
+
+    /* --- LEVEL 2: DER RENTIER-STALL --- */
+    function getLevel2SVG() {
+      const s = state.l2;
+      const dots = [0, 1, 2].map(i => `
+        <circle cx="${735 + i * 28}" cy="355" r="9" fill="${s.bellSeq.length > i || s.chestOpen ? '#4ade80' : '#334155'}" stroke="#fde047" stroke-width="2"/>
+      `).join('');
+
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="380" fill="#3f2718"/>
+        <rect y="380" width="960" height="160" fill="#2b1a10"/>
+        <rect x="0" y="135" width="960" height="20" fill="#5c3a21"/>
+
+        <!-- Ablenkung: Stallfenster mit schielendem Schneemann -->
+        <g id="l2-snowman" class="hotspot">
+          <rect x="765" y="30" width="130" height="90" rx="8" fill="#0f172a" stroke="#78350f" stroke-width="6"/>
+          <circle cx="830" cy="95" r="24" fill="#ffffff"/>
+          <circle cx="824" cy="90" r="3" fill="#0f172a"/><circle cx="835" cy="90" r="3" fill="#0f172a"/>
+          <polygon points="830,94 846,98 830,101" fill="#f97316"/>
+        </g>
+
+        <!-- Stall-Reim an der Holzwand (sichtbar sobald Rudolph wach ist) -->
+        ${s.rudolphAwake ? `
+          <g id="l2-note" class="hotspot">
+            <rect x="52" y="175" width="112" height="105" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="4" transform="rotate(-3 108 227)"/>
+            <text x="108" y="206" text-anchor="middle" font-family="Fredoka" font-size="16" font-weight="bold" fill="#78350f">STALL-REIM</text>
+            <line x1="68" y1="222" x2="148" y2="222" stroke="#b45309" stroke-width="3"/>
+            <line x1="68" y1="238" x2="140" y2="238" stroke="#b45309" stroke-width="3"/>
+            <line x1="68" y1="254" x2="132" y2="254" stroke="#b45309" stroke-width="3"/>
+          </g>
+        ` : ''}
+
+        <!-- 3 Stall-Glocken (beschriftet) + 3 Rentiere -->
+        <!-- 1. Rudolph (Index 0) -->
+        <g id="l2-bell-0" class="hotspot">
+          <path d="M250 155 Q230 190 225 205 L275 205 Q270 190 250 155 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+          <circle cx="250" cy="208" r="6" fill="#78350f"/>
+          <text x="250" y="149" text-anchor="middle" font-family="Fredoka" font-size="15" fill="#fef08a">Rudolph</text>
+        </g>
+        <g id="l2-rudolph" class="hotspot" transform="${s.rudolphAwake ? 'translate(25, 0)' : ''}">
+          <path d="M228 250 L210 215 M272 250 L290 215" stroke="#451a03" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="250" cy="285" rx="38" ry="42" fill="#b45309"/>
+          ${!s.rudolphAwake ? `
+            <path d="M232 276 Q238 282 244 276 M256 276 Q262 282 268 276" stroke="#1e293b" stroke-width="3" fill="none"/>
+            <text x="285" y="255" font-family="Fredoka" font-size="18" fill="#93c5fd">Zzz</text>
+          ` : `
+            <circle cx="238" cy="274" r="4.5" fill="#1e293b"/><circle cx="262" cy="274" r="4.5" fill="#1e293b"/>
+          `}
+          <circle cx="250" cy="298" r="${s.rudolphAwake ? '14' : '10'}" fill="${s.rudolphAwake ? '#ff1e1e' : '#7f1d1d'}"
+            style="${s.rudolphAwake ? 'filter: drop-shadow(0 0 16px #ff2e2e);' : ''}"/>
+        </g>
+
+        <!-- 2. Blitz (Index 2) -->
+        <g id="l2-bell-2" class="hotspot">
+          <path d="M455 155 Q435 190 430 205 L480 205 Q475 190 455 155 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+          <circle cx="455" cy="208" r="6" fill="#78350f"/>
+          <text x="455" y="149" text-anchor="middle" font-family="Fredoka" font-size="15" fill="#fef08a">Blitz</text>
+        </g>
+        <g id="l2-blitz" class="hotspot">
+          <path d="M433 250 L415 215 M477 250 L495 215" stroke="#451a03" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="455" cy="285" rx="38" ry="42" fill="#92400e"/>
+          <circle cx="443" cy="274" r="4.5" fill="#1e293b"/><circle cx="467" cy="274" r="4.5" fill="#1e293b"/>
+          <path d="M438 298 Q455 316 472 298 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        </g>
+
+        <!-- 3. Donner (Index 1) -->
+        <g id="l2-bell-1" class="hotspot">
+          <path d="M655 155 Q635 190 630 205 L680 205 Q675 190 655 155 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+          <circle cx="655" cy="208" r="6" fill="#78350f"/>
+          <text x="655" y="149" text-anchor="middle" font-family="Fredoka" font-size="15" fill="#fef08a">Donner</text>
+        </g>
+        <g id="l2-donner" class="hotspot">
+          <path d="M633 250 L615 215 M677 250 L695 215" stroke="#451a03" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="655" cy="285" rx="38" ry="42" fill="#78350f"/>
+          <circle cx="643" cy="274" r="4.5" fill="#1e293b"/><circle cx="667" cy="274" r="4.5" fill="#1e293b"/>
+          <path d="M642 300 Q655 292 668 300" fill="none" stroke="#1e293b" stroke-width="3"/>
+        </g>
+
+        <!-- Heuhaufen links + Goldene Möhre -->
+        <g id="l2-hay" class="hotspot">
+          <path d="M40 490 Q95 365 185 385 Q245 405 265 490 Z" fill="#eab308" stroke="#a16207" stroke-width="4"/>
+          ${s.haySearched && !s.carrotTaken ? `
+            <polygon points="145,425 198,370 166,360" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M182 365 L196 346 M176 364 L174 342" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+          ` : ''}
+        </g>
+
+        <!-- Ablenkung: Heuballen Mitte -->
+        <g id="l2-bale" class="hotspot">
+          <rect x="375" y="425" width="125" height="65" rx="8" fill="#ca8a04" stroke="#854d0e" stroke-width="4"/>
+          <line x1="415" y1="425" x2="415" y2="490" stroke="#713f12" stroke-width="4"/>
+          <line x1="460" y1="425" x2="460" y2="490" stroke="#713f12" stroke-width="4"/>
+        </g>
+
+        <!-- Verschlossene Futtertruhe rechts -->
+        ${dots}
+        <g id="l2-chest" class="hotspot">
+          <rect x="695" y="380" width="180" height="105" rx="12" fill="#78350f" stroke="#f59e0b" stroke-width="5"/>
+          ${!s.chestOpen ? `
+            <rect x="690" y="370" width="190" height="32" rx="8" fill="#92400e" stroke="#f59e0b" stroke-width="4"/>
+            <circle cx="785" cy="410" r="12" fill="#fde047" stroke="#78350f" stroke-width="3"/>
+          ` : `
+            <rect x="690" y="325" width="190" height="26" rx="8" fill="#92400e" stroke="#f59e0b" stroke-width="4" transform="rotate(-14 690 370)"/>
+            <rect x="710" y="390" width="150" height="45" rx="8" fill="#1e293b"/>
+          `}
+        </g>
+
+        ${s.chestOpen && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="785" cy="412" r="28" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="785" y="423" text-anchor="middle" font-size="32">✨</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+
+    /* --- LEVEL 3: DIE WEIHNACHTSBÄCKEREI --- */
+    function getLevel3SVG() {
+      const s = state.l3;
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="370" fill="#7c2d12"/>
+        <rect y="370" width="960" height="170" fill="#451a03"/>
+        <rect x="30" y="345" width="900" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+
+        <!-- Backofen mit 4 lachenden Lebkuchenmännern -->
+        <g id="l3-oven" class="hotspot">
+          <rect x="195" y="155" width="215" height="215" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="5"/>
+          <rect x="220" y="195" width="165" height="135" rx="10" fill="${s.ovenOpen ? '#f97316' : '#1e293b'}" stroke="#cbd5e1" stroke-width="4"/>
+          ${!s.ovenOpen ? `
+            <rect x="250" y="210" width="105" height="10" rx="5" fill="#e2e8f0"/>
+            <text x="302" y="275" text-anchor="middle" font-family="Fredoka" font-size="18" fill="#cbd5e1">OFEN ÖFFNEN</text>
+          ` : `
+            ${[247, 284, 321, 358].map(x => `
+              <g>
+                <circle cx="${x}" cy="245" r="10" fill="#78350f" stroke="#fef3c7" stroke-width="1.5"/>
+                <rect x="${x - 8}" y="255" width="16" height="22" rx="4" fill="#78350f"/>
+                <line x1="${x - 14}" y1="262" x2="${x + 14}" y2="262" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+              </g>
+            `).join('')}
+            <text x="302" y="312" text-anchor="middle" font-family="Fredoka" font-size="15" fill="#fff">4 Lebkuchenmänner!</text>
+          `}
+        </g>
+
+        <!-- Vereistes Bäckereifenster -> 5 goldene Sterne -->
+        <g id="l3-window" class="hotspot">
+          <rect x="460" y="55" width="215" height="150" rx="10" fill="#0f172a" stroke="#78350f" stroke-width="8"/>
+          ${!s.windowCleaned ? `
+            <rect x="468" y="63" width="199" height="134" rx="6" fill="#bae6fd" opacity="0.9"/>
+            <text x="567" y="138" text-anchor="middle" font-family="Fredoka" font-size="18" fill="#0369a1">VEREIST ❄️</text>
+          ` : `
+            <text x="500" y="105" font-size="24">⭐</text>
+            <text x="555" y="95" font-size="24">⭐</text>
+            <text x="615" y="110" font-size="24">⭐</text>
+            <text x="520" y="160" font-size="24">⭐</text>
+            <text x="595" y="165" font-size="24">⭐</text>
+          `}
+        </g>
+
+        <!-- Adventskranz (erst mit Streichhölzern anzünden -> 3 brennende Kerzen) -->
+        <g id="l3-wreath" class="hotspot">
+          <ellipse cx="565" cy="340" rx="82" ry="22" fill="#15803d" stroke="#14532d" stroke-width="4"/>
+          ${[515, 548, 582, 615].map((x, idx) => `
+            <rect x="${x - 7}" y="292" width="14" height="40" rx="3" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+            ${s.candlesLit && idx < 3 ? `<ellipse cx="${x}" cy="282" rx="6" ry="11" fill="#fde047"/>` : `<line x1="${x}" y1="292" x2="${x}" y2="284" stroke="#1e293b" stroke-width="2"/>`}
+          `).join('')}
+        </g>
+
+        <!-- Streichhölzer auf der Theke -->
+        ${!s.matchesTaken ? `
+          <g id="l3-matches" class="hotspot">
+            <rect x="430" y="322" width="44" height="24" rx="4" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+            <text x="452" y="339" text-anchor="middle" font-size="14">🔥</text>
+          </g>
+        ` : ''}
+
+        <!-- Geschirrtuch auf der Theke -->
+        ${!s.clothTaken ? `
+          <g id="l3-cloth" class="hotspot">
+            <rect x="665" y="325" width="48" height="38" rx="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+            <line x1="665" y1="340" x2="713" y2="340" stroke="#e0f2fe" stroke-width="3"/>
+          </g>
+        ` : ''}
+
+        <!-- Ablenkung 1: Mehlsack -->
+        <g id="l3-flour" class="hotspot">
+          <path d="M55 345 Q45 260 80 250 L125 250 Q160 260 150 345 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="4"/>
+          <text x="102" y="308" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#64748b">MEHL</text>
+        </g>
+
+        <!-- Ablenkung 2: Naschende Maus -->
+        <g id="l3-mouse" class="hotspot">
+          <ellipse cx="135" cy="455" rx="22" ry="14" fill="#94a3b8"/>
+          <circle cx="152" cy="442" r="8" fill="#cbd5e1"/>
+          <circle cx="157" cy="452" r="2.5" fill="#0f172a"/>
+        </g>
+
+        <!-- Massiver Keks-Tresor rechts -->
+        <g id="l3-safe" class="hotspot">
+          <rect x="735" y="215" width="175" height="175" rx="14" fill="#475569" stroke="#cbd5e1" stroke-width="5"/>
+          ${!s.safeOpen ? `
+            <rect x="760" y="242" width="125" height="40" rx="6" fill="#0f172a"/>
+            <text x="822" y="269" text-anchor="middle" font-size="18" fill="#fde047">🍪 🕯️ ⭐</text>
+            <circle cx="822" cy="332" r="24" fill="#94a3b8" stroke="#1e293b" stroke-width="4"/>
+          ` : `
+            <rect x="752" y="232" width="140" height="140" rx="8" fill="#0f172a"/>
+          `}
+        </g>
+
+        ${s.safeOpen && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="822" cy="302" r="30" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="822" y="313" text-anchor="middle" font-size="32">✨</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+
+    /* --- LEVEL 4: DIE VEREISTE SCHLITTEN-GARAGE --- */
+    function getLevel4SVG() {
+      const s = state.l4;
+      const discoOn = s.switches.find(x => x.id === 'disco').on;
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="390" fill="#1e293b"/>
+        <rect y="390" width="960" height="150" fill="#334155"/>
+
+        <!-- Rentier-Disco-Kugel -->
+        <g id="l4-disco" class="hotspot">
+          <line x1="480" y1="0" x2="480" y2="62" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="480" cy="90" r="32" fill="${discoOn ? '#e879f9' : '#475569'}" stroke="#cbd5e1" stroke-width="3"
+            style="${discoOn ? 'filter: drop-shadow(0 0 18px #f0abfc);' : ''}"/>
+        </g>
+
+        <!-- Sicherungskasten an der Wand links -->
+        <g id="l4-fusebox" class="hotspot">
+          <rect x="65" y="135" width="130" height="165" rx="10" fill="#475569" stroke="${s.powerReady ? '#4ade80' : '#f59e0b'}" stroke-width="5"/>
+          <text x="130" y="172" text-anchor="middle" font-family="Fredoka" font-size="16" fill="#fff">SICHERUNG</text>
+          <text x="130" y="218" text-anchor="middle" font-size="32">⚡</text>
+          <rect x="92" y="248" width="76" height="26" rx="6" fill="${s.powerReady ? '#16a34a' : '#dc2626'}"/>
+          <text x="130" y="266" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">${s.powerReady ? 'GRÜN' : 'ÜBERLAST'}</text>
+        </g>
+
+        <!-- Steckdose & loses Stromkabel -->
+        <rect x="92" y="345" width="44" height="44" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+        <circle cx="106" cy="367" r="4" fill="#0f172a"/><circle cx="122" cy="367" r="4" fill="#0f172a"/>
+
+        <g id="l4-cable" class="hotspot">
+          ${!s.cablePlugged ? `
+            <path d="M265 425 Q210 465 165 415" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+            <rect x="148" y="398" width="24" height="18" rx="4" fill="#f59e0b"/>
+          ` : `
+            <path d="M265 425 Q185 450 114 375" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+            <rect x="102" y="357" width="24" height="20" rx="4" fill="#22c55e"/>
+          `}
+        </g>
+
+        <!-- Turbo-Heizlüfter -->
+        <g id="l4-heater" class="hotspot">
+          <rect x="255" y="345" width="125" height="105" rx="14" fill="#dc2626" stroke="#fde047" stroke-width="4"/>
+          <circle cx="318" cy="397" r="34" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="318" cy="397" r="18" fill="${s.powerReady && s.cablePlugged ? '#f97316' : '#475569'}"/>
+          ${s.iceMelted ? `
+            <g class="warm-air">
+              <path d="M390 380 L455 360 M390 400 L460 395 M390 420 L455 430" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          ` : ''}
+        </g>
+
+        <!-- Ablenkung: Zapfhahn rechts -->
+        <g id="l4-tap" class="hotspot">
+          <rect x="870" y="185" width="44" height="62" rx="8" fill="#b45309" stroke="#fde047" stroke-width="3"/>
+          <text x="892" y="222" text-anchor="middle" font-size="22">☕</text>
+        </g>
+
+        <!-- Roter Turbo-Schlitten + Eisblock (KEIN Spoiler-Buchstabe im Eis sichtbar!) -->
+        <g id="l4-sleigh" class="hotspot">
+          <path d="M475 450 L855 450 Q895 450 900 405" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+          <path d="M495 290 L820 290 Q860 355 830 412 L515 412 Q475 375 495 290 Z" fill="#dc2626" stroke="#f59e0b" stroke-width="5"/>
+          <!-- Ablenkung: Vereister Schlitten-Tacho -->
+          <circle id="l4-tacho" class="hotspot" cx="765" cy="340" r="24" fill="#0f172a" stroke="#bae6fd" stroke-width="4"/>
+          <line x1="765" y1="340" x2="778" y2="328" stroke="#ef4444" stroke-width="3"/>
+          ${!s.iceMelted ? `
+            <rect x="495" y="295" width="155" height="110" rx="16" fill="#7dd3fc" opacity="0.9" stroke="#e0f2fe" stroke-width="5"/>
+            <text x="572" y="362" text-anchor="middle" font-family="Fredoka" font-size="38" fill="#0369a1" opacity="0.6">❄️ ? ❄️</text>
+          ` : ''}
+        </g>
+
+        ${s.iceMelted && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="572" cy="352" r="30" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="572" y="363" text-anchor="middle" font-size="32">✨</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+
+    /* --- LEVEL 5: DAS VERSCHNEITE DACH --- */
+    function getLevel5SVG() {
+      const s = state.l5;
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="540" fill="#0b192c"/>
+
+        <!-- Ablenkung 1: Blinkender Vollmond -->
+        <g id="l5-moon" class="hotspot">
+          <circle cx="820" cy="95" r="46" fill="#fef08a" stroke="#fde047" stroke-width="4"/>
+          <circle cx="808" cy="86" r="6" fill="#ca8a04" opacity="0.35"/>
+          <circle cx="834" cy="108" r="9" fill="#ca8a04" opacity="0.3"/>
+        </g>
+
+        <!-- Verschneites Dach -->
+        <polygon points="0,330 480,195 960,330 960,540 0,540" fill="#334155"/>
+        <path d="M0 330 L480 195 L960 330 L960 365 Q720 315 480 230 Q240 315 0 365 Z" fill="#f8fafc"/>
+
+        <!-- Schneeschaufel am Dachrand links -->
+        ${!s.shovelTaken ? `
+          <g id="l5-shovel" class="hotspot">
+            <line x1="165" y1="305" x2="205" y2="435" stroke="#b45309" stroke-width="8" stroke-linecap="round"/>
+            <rect x="185" y="425" width="46" height="38" rx="6" fill="#dc2626" stroke="#fecaca" stroke-width="3"/>
+          </g>
+        ` : ''}
+
+        <!-- Schornstein mit Schneehaufen ODER sprechendem Messing-Schloss -->
+        <g id="l5-chimney" class="hotspot">
+          <rect x="420" y="155" width="125" height="145" fill="#991b1b" stroke="#450a0a" stroke-width="4"/>
+          <rect x="408" y="140" width="149" height="22" rx="4" fill="#7f1d1d"/>
+          ${!s.snowCleared ? `
+            <path d="M398 155 Q435 80 490 95 Q545 85 566 155 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="4"/>
+            <text x="482" y="135" text-anchor="middle" font-family="Fredoka" font-size="16" fill="#0369a1">ZUGESCHNEIT ❄️</text>
+          ` : !s.lockSolved ? `
+            <circle cx="482" cy="215" r="34" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/>
+            <circle cx="470" cy="208" r="4" fill="#451a03"/><circle cx="494" cy="208" r="4" fill="#451a03"/>
+            <path d="M468 228 Q482 238 496 228" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+            <text x="482" y="272" text-anchor="middle" font-family="Fredoka" font-size="15" fill="#fef08a">RÄTSEL-SCHLOSS</text>
+          ` : ''}
+        </g>
+
+        ${s.lockSolved && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="482" cy="112" r="30" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="482" y="123" text-anchor="middle" font-size="32">✨</text>
+          </g>
+        ` : ''}
+
+        <!-- Ablenkung 2: Satellitenschüssel ("Nordpol-WLAN") -->
+        <g id="l5-dish" class="hotspot">
+          <line x1="770" y1="275" x2="770" y2="365" stroke="#94a3b8" stroke-width="7"/>
+          <path d="M735 235 Q770 285 815 245 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="4"/>
+          <text x="775" y="218" text-anchor="middle" font-family="Fredoka" font-size="14" fill="#38bdf8">WLAN 📶</text>
+        </g>
+      </svg>`;
+    }
+
+    /* --- LEVEL 6: DAS FESTLICHE WOHNZIMMER --- */
+    function getLevel6SVG() {
+      const s = state.l6;
+      return `
+      <svg viewBox="0 0 960 540" class="w-full h-full block">
+        <rect width="960" height="390" fill="#450a0a"/>
+        <rect y="390" width="960" height="150" fill="#78350f"/>
+
+        <!-- Ablenkung 1: Tickende Wanduhr -->
+        <g id="l6-clock" class="hotspot">
+          <circle cx="135" cy="125" r="42" fill="#fef3c7" stroke="#b45309" stroke-width="6"/>
+          <line x1="135" y1="125" x2="135" y2="96" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <line x1="135" y1="125" x2="156" y2="125" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <!-- Kamin + Kaminsims + Goldener Stern + Kamin-Strumpf -->
+        <rect x="265" y="195" width="190" height="195" rx="8" fill="#7f1d1d" stroke="#450a0a" stroke-width="4"/>
+        <rect x="252" y="182" width="216" height="18" rx="5" fill="#92400e"/>
+        <path d="M310 390 L310 280 Q360 245 410 280 L410 390 Z" fill="#1c1917"/>
+        <path d="M335 386 Q355 320 367 352 Q380 315 390 386 Z" fill="#f97316"/>
+
+        <!-- Goldener Stern auf dem Kaminsims -->
+        ${!s.starTaken ? `
+          <g id="l6-star" class="hotspot">
+            <text x="360" y="176" text-anchor="middle" font-size="42">⭐</text>
+          </g>
+        ` : ''}
+
+        <!-- Kamin-Strumpf mit Zuckerstange (Hinweis 2: 🍬) -->
+        <g id="l6-stocking" class="hotspot">
+          <path d="M425 202 L448 202 L448 242 Q448 258 430 258 L418 258 Q410 250 422 240 Z" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+          <text x="436" y="200" text-anchor="middle" font-size="22">🍬</text>
+        </g>
+
+        <!-- Ablenkung 2: Schnarchende Katze vor dem Kamin -->
+        <g id="l6-cat" class="hotspot">
+          <ellipse cx="145" cy="445" rx="44" ry="24" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+          <circle cx="182" cy="438" r="16" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+          <text x="198" y="422" font-family="Fredoka" font-size="16" fill="#fde68a">Zzz</text>
+        </g>
+
+        <!-- Wohnzimmertisch mit Glas Milch -->
+        <g id="l6-table" class="hotspot">
+          <rect x="275" y="425" width="195" height="22" rx="6" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+          <rect x="295" y="447" width="16" height="55" fill="#78350f"/>
+          <rect x="435" y="447" width="16" height="55" fill="#78350f"/>
+          <!-- Glas Milch -->
+          <rect x="415" y="388" width="24" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          ${s.cookiesPlaced ? `
+            <ellipse cx="350" cy="420" rx="34" ry="10" fill="#f8fafc"/>
+            <circle cx="340" cy="414" r="9" fill="#b45309"/><circle cx="360" cy="415" r="9" fill="#b45309"/>
+          ` : `<text x="348" y="415" text-anchor="middle" font-size="12" fill="#fde68a">Keks-Platz</text>`}
+        </g>
+
+        <!-- Kommode rechts + Keksteller -->
+        <rect x="780" y="330" width="145" height="90" rx="8" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+        ${!s.cookiesTaken ? `
+          <g id="l6-cookies" class="hotspot">
+            <ellipse cx="852" cy="324" rx="36" ry="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="840" cy="317" r="10" fill="#b45309"/>
+            <circle cx="862" cy="318" r="10" fill="#b45309"/>
+          </g>
+        ` : ''}
+
+        <!-- Weihnachtsbaum (beleuchtet -> zeigt Hinweis 1: 🔔) -->
+        <g id="l6-tree" class="hotspot">
+          <rect x="615" y="335" width="40" height="65" fill="#451a03"/>
+          <polygon points="635,55 540,175 730,175" fill="#14532d"/>
+          <polygon points="635,130 515,260 755,260" fill="#166534"/>
+          <polygon points="635,205 495,345 775,345" fill="#15803d"/>
+          ${s.treeLit ? `
+            <text x="635" y="65" text-anchor="middle" font-size="40">⭐</text>
+            <text x="635" y="165" text-anchor="middle" font-size="38">🔔</text>
+            <circle cx="585" cy="240" r="8" fill="#fde047"/><circle cx="685" cy="240" r="8" fill="#ef4444"/>
+            <circle cx="565" cy="315" r="8" fill="#38bdf8"/><circle cx="705" cy="315" r="8" fill="#fde047"/>
+          ` : `
+            <circle cx="635" cy="52" r="12" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 4"/>
+          `}
+        </g>
+
+        <!-- Großes goldenes Master-Geschenk unter dem Baum -->
+        <g id="l6-chest" class="hotspot">
+          <rect x="560" y="390" width="150" height="100" rx="12" fill="#d97706" stroke="#fef08a" stroke-width="5"/>
+          <rect x="626" y="390" width="18" height="100" fill="#dc2626"/>
+          ${!s.chestOpen ? `
+            <rect x="554" y="376" width="162" height="24" rx="6" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/>
+            <circle cx="635" cy="436" r="15" fill="#1e293b" stroke="#fef08a" stroke-width="3"/>
+          ` : `
+            <rect x="554" y="335" width="162" height="22" rx="6" fill="#f59e0b" stroke="#fef08a" stroke-width="4" transform="rotate(-14 554 376)"/>
+          `}
+        </g>
+
+        ${s.chestOpen && !state.charCollected ? `
+          <g id="token-char" class="code-token">
+            <circle cx="635" cy="410" r="30" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+            <text x="635" y="421" text-anchor="middle" font-size="32">✨</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+
+    /*************************************************************************
+     * 6. INTERAKTIONS-BINDING & MINI-SPIEL-MODALS
+     *************************************************************************/
+    function bindSceneEvents(levelId) {
+      const tokenEl = document.getElementById('token-char');
+      if (tokenEl) tokenEl.addEventListener('click', collectChar);
+
+      const bindDistraction = (id, msg, mood = 'normal') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', () => {
+          SoundEngine.boing();
+          triggerWiggle(el);
+          setDialog(msg, mood);
+        });
+      };
+
+      /* --- LEVEL 1 EVENTS --- */
+      if (levelId === 1) {
+        const s = state.l1;
+        bindDistraction('l1-note', 'Auf dem Zettel steht „Don’t panic!“ – leichter gesagt als getan ohne meine Code-Zeichen!', 'normal');
+        bindDistraction('l1-elf', 'Der Wichtel schwört, dieser XXL-Kaffee sei „nur ein kleiner Espresso“!', 'happy');
+
+        document.getElementById('l1-gifts')?.addEventListener('click', () => {
+          if (!s.giftsMoved) {
+            s.giftsMoved = true;
+            SoundEngine.action();
+            setDialog('Hauruck! Hinter dem umgekippten Geschenkstapel liegt ein goldenes Zahnrad!', 'surprised');
+            renderScene(1);
+          } else {
+            SoundEngine.click();
+            setDialog('Die Geschenke stehen jetzt ordentlich zur Seite.');
+          }
+        });
+
+        document.getElementById('l1-gear')?.addEventListener('click', () => {
+          s.gearTaken = true;
+          addToInventory({ id: 'gear', name: 'Goldenes Zahnrad', icon: '⚙️' });
+          setDialog('Du hast das „Goldene Zahnrad“ eingesammelt!', 'happy');
+          renderScene(1);
+        });
+
+        document.getElementById('l1-toolbox')?.addEventListener('click', () => {
+          if (!s.toolboxOpen) {
+            s.toolboxOpen = true;
+            SoundEngine.action();
+            setDialog('Klappe auf! In der Werkzeugkiste steht eine Ölkanne!', 'happy');
+            renderScene(1);
+          }
+        });
+
+        document.getElementById('l1-oil')?.addEventListener('click', () => {
+          s.oilTaken = true;
+          addToInventory({ id: 'oil', name: 'Ölkanne', icon: '🛢️' });
+          setDialog('Du hast die „Ölkanne“ eingesammelt!', 'happy');
+          renderScene(1);
+        });
+
+        document.getElementById('l1-machine')?.addEventListener('click', () => {
+          if (!s.gearInstalled) {
+            if (hasInInventory('gear')) {
+              s.gearInstalled = true;
+              removeFromInventory('gear');
+              SoundEngine.action();
+              setDialog('Zahnrad eingesetzt! Aber... QUIEEETSCH! Total eingerostet – wir brauchen Öl!', 'ouch');
+              renderScene(1);
+            } else {
+              SoundEngine.boing();
+              setDialog('In der Maschine fehlt ein Zahnrad! Schau dich in der Werkstatt um.');
+            }
+          } else if (!s.oiled) {
+            if (hasInInventory('oil')) {
+              s.oiled = true;
+              removeFromInventory('oil');
+              SoundEngine.action();
+              setDialog('Perfekt geölt! Jetzt schnurrt die Maschine – zieh am großen roten Start-Hebel!', 'happy');
+              renderScene(1);
+            } else {
+              SoundEngine.boing();
+              setDialog('Total eingerostet! Hol erst die Ölkanne aus der Werkzeugkiste.');
+            }
+          } else if (!s.leverPulled) {
+            setDialog('Die Maschine ist bereit! Zieh jetzt am großen roten Hebel rechts an der Maschine!', 'happy');
+          }
+        });
+
+        document.getElementById('l1-lever')?.addEventListener('click', () => {
+          if (!s.oiled) {
+            SoundEngine.error();
+            setDialog('Der Hebel klemmt! Repariere und öle erst die Maschine.', 'ouch');
+            return;
+          }
+          if (!s.leverPulled) {
+            s.leverPulled = true;
+            SoundEngine.action();
+            setDialog('RATTER, KLACK! Die Maschine spuckt eine leuchtende Kapsel mit dem ersten Buchstaben aus! Klick sie an!', 'surprised');
+            renderScene(1);
+          }
+        });
+      }
+
+      /* --- LEVEL 2 EVENTS --- */
+      else if (levelId === 2) {
+        const s = state.l2;
+        bindDistraction('l2-bale', 'Pieksiges Stroh – leider kein geheimer Buchstabe drin.');
+        bindDistraction('l2-snowman', 'Der schielende Schneemann am Fenster grinst dich schief an!', 'happy');
+
+        document.getElementById('l2-hay')?.addEventListener('click', () => {
+          if (!s.haySearched) {
+            s.haySearched = true;
+            SoundEngine.action();
+            setDialog('Raschel, raschel... Im Heuhaufen blitzt eine leuchtende goldene Möhre!', 'surprised');
+            renderScene(2);
+          } else if (!s.carrotTaken) {
+            s.carrotTaken = true;
+            addToInventory({ id: 'carrot', name: 'Goldene Möhre', icon: '🥕' });
+            setDialog('Du hast die „Goldene Möhre“ eingesammelt! Wer könnte hungrig sein?', 'happy');
+            renderScene(2);
+          } else {
+            SoundEngine.click();
+            setDialog('Nur noch ganz normales Heu.');
+          }
+        });
+
+        document.getElementById('l2-note')?.addEventListener('click', () => {
+          s.noteRead = true;
+          SoundEngine.click();
+          setDialog('Stall-Reim: „Erst die rote Nase hell, dann grollt der Donner laut und schnell, zum Schluss zuckt noch der schnelle Blitz – schon öffnet sich der Truhen-Schlitz!“', 'normal');
+        });
+
+        const ringBell = (idx, name) => {
+          if (!s.rudolphAwake) {
+            SoundEngine.boing();
+            setDialog('Rudolph schläft noch! Gib ihm erst die goldene Möhre.');
+            return;
+          }
+          if (s.chestOpen) return;
+
+          const bellEl = document.getElementById(`l2-bell-${idx}`);
+          if (bellEl) {
+            bellEl.classList.remove('bell-ringing');
+            void bellEl.offsetWidth;
+            bellEl.classList.add('bell-ringing');
+          }
+          SoundEngine.bell(idx);
+
+          const expected = [0, 1, 2]; // 0=Rudolph, 1=Donner, 2=Blitz
+          const step = s.bellSeq.length;
+          if (idx === expected[step]) {
+            s.bellSeq.push(idx);
+            if (s.bellSeq.length === 3) {
+              s.chestOpen = true;
+              SoundEngine.action();
+              setDialog('Klingeling-Perfekt! Die Futtertruhe springt auf und gibt den zweiten Buchstaben frei!', 'happy');
+            } else {
+              setDialog(`Super! ${name}s Glocke klingt goldrichtig (${s.bellSeq.length}/3). Weiter so!`, 'happy');
+            }
+            renderScene(2);
+          } else {
+            s.bellSeq = [];
+            SoundEngine.error();
+            setDialog(`Schnaub! Falsche Reihenfolge bei ${name}. Lies den Stall-Reim an der Wand und probier es nochmal!`, 'ouch');
+            renderScene(2);
+          }
+        };
+
+        document.getElementById('l2-rudolph')?.addEventListener('click', () => {
+          if (!s.rudolphAwake) {
+            if (hasInInventory('carrot')) {
+              s.rudolphAwake = true;
+              removeFromInventory('carrot');
+              SoundEngine.action();
+              setDialog('MAMPF! Rudolph wacht auf, seine Nase leuchtet und er gibt den Blick auf den Stall-Reim an der Wand frei!', 'happy');
+              renderScene(2);
+            } else {
+              SoundEngine.boing();
+              setDialog('Rudolph schläft tief und fest. Vielleicht weckt ihn eine Möhre aus dem Heuhaufen!');
+            }
+          } else {
+            ringBell(0, 'Rudolph');
+          }
+        });
+
+        document.getElementById('l2-bell-0')?.addEventListener('click', () => ringBell(0, 'Rudolph'));
+        document.getElementById('l2-bell-1')?.addEventListener('click', () => ringBell(1, 'Donner'));
+        document.getElementById('l2-donner')?.addEventListener('click', () => ringBell(1, 'Donner'));
+        document.getElementById('l2-bell-2')?.addEventListener('click', () => ringBell(2, 'Blitz'));
+        document.getElementById('l2-blitz')?.addEventListener('click', () => ringBell(2, 'Blitz'));
+
+        document.getElementById('l2-chest')?.addEventListener('click', () => {
+          if (!s.chestOpen) {
+            SoundEngine.boing();
+            setDialog('Die Futtertruhe ist verschlossen. Läute die 3 Stall-Glocken in der Reihenfolge aus dem Stall-Reim!');
+          }
+        });
+      }
+
+      /* --- LEVEL 3 EVENTS --- */
+      else if (levelId === 3) {
+        const s = state.l3;
+        bindDistraction('l3-flour', 'Hatschi! Eine riesige Mehlwolke – jetzt habe ich einen noch weißeren Bart!');
+        bindDistraction('l3-mouse', 'Die kleine Maus knabbert genüsslich an einem Krümel und zwinkert dir zu.', 'happy');
+
+        document.getElementById('l3-oven')?.addEventListener('click', () => {
+          if (!s.ovenOpen) {
+            s.ovenOpen = true;
+            SoundEngine.action();
+            renderScene(3);
+          } else {
+            SoundEngine.click();
+          }
+          setDialog('Aha! Genau 4 lachende Lebkuchenmänner bräunen im Ofen!', 'happy');
+        });
+
+        document.getElementById('l3-matches')?.addEventListener('click', () => {
+          s.matchesTaken = true;
+          addToInventory({ id: 'matches', name: 'Streichhölzer', icon: '🔥' });
+          setDialog('Du hast die „Streichhölzer“ eingesammelt!', 'happy');
+          renderScene(3);
+        });
+
+        document.getElementById('l3-wreath')?.addEventListener('click', () => {
+          if (!s.candlesLit) {
+            if (hasInInventory('matches')) {
+              s.candlesLit = true;
+              removeFromInventory('matches');
+              SoundEngine.action();
+              setDialog('Flamm! Genau 3 Kerzen brennen hell – die vierte bleibt aus!', 'happy');
+              renderScene(3);
+            } else {
+              SoundEngine.boing();
+              setDialog('Die Kerzen sind noch aus. Nimm erst die Streichhölzer von der Theke!');
+            }
+          } else {
+            SoundEngine.click();
+            setDialog('Genau 3 Kerzen brennen gemütlich.');
+          }
+        });
+
+        document.getElementById('l3-cloth')?.addEventListener('click', () => {
+          s.clothTaken = true;
+          addToInventory({ id: 'cloth', name: 'Geschirrtuch', icon: '🧻' });
+          setDialog('Du hast das „Geschirrtuch“ eingesammelt!', 'happy');
+          renderScene(3);
+        });
+
+        document.getElementById('l3-window')?.addEventListener('click', () => {
+          if (!s.windowCleaned) {
+            if (hasInInventory('cloth')) {
+              s.windowCleaned = true;
+              removeFromInventory('cloth');
+              SoundEngine.action();
+              setDialog('Blitzblank gewischt! Draußen am Himmel funkeln genau 5 goldene Sterne!', 'happy');
+              renderScene(3);
+            } else {
+              SoundEngine.boing();
+              setDialog('Das Fenster ist komplett vereist! Hol erst das Geschirrtuch von der Theke.');
+            }
+          } else {
+            SoundEngine.click();
+            setDialog('Genau 5 goldene Sterne leuchten draußen am Himmel.');
+          }
+        });
+
+        document.getElementById('l3-safe')?.addEventListener('click', () => {
+          if (s.safeOpen) return;
+          SoundEngine.click();
+          openKeypadModal();
+        });
+      }
+
+      /* --- LEVEL 4 EVENTS --- */
+      else if (levelId === 4) {
+        const s = state.l4;
+        bindDistraction('l4-disco', 'Eine Rentier-Disco-Kugel in der Garage! Sieht schick aus, frisst aber 300 Watt!', 'surprised');
+        bindDistraction('l4-tap', 'Ein Kakao-Zapfhahn! Lecker, aber erst müssen wir das Eis schmelzen.', 'happy');
+        bindDistraction('l4-tacho', 'Der Schlitten-Tacho ist bei „0 Ho-Ho-Stundenkilometern“ eingefroren!');
+
+        document.getElementById('l4-cable')?.addEventListener('click', () => {
+          if (!s.cablePlugged) {
+            s.cablePlugged = true;
+            SoundEngine.action();
+            setDialog('Klick! Das Stromkabel steckt in der Steckdose. Jetzt ab zum Sicherungskasten an der Wand!', 'happy');
+            renderScene(4);
+          }
+        });
+
+        document.getElementById('l4-fusebox')?.addEventListener('click', () => {
+          SoundEngine.click();
+          openFuseboxModal();
+        });
+
+        document.getElementById('l4-heater')?.addEventListener('click', () => {
+          if (!s.cablePlugged) {
+            SoundEngine.boing();
+            setDialog('Der Heizlüfter hat noch keinen Stecker in der Dose! Klick erst das Stromkabel am Boden an.');
+          } else if (!s.powerReady) {
+            SoundEngine.boing();
+            setDialog('Noch kein Strom auf dem Heizlüfter! Öffne den Sicherungskasten an der Wand.');
+          } else if (!s.iceMelted) {
+            s.iceMelted = true;
+            SoundEngine.melt();
+            setDialog('WOOOSH! Ein warmer Luftstrom schmilzt den Eisblock – klicke das befreite Zeichen an!', 'happy');
+            renderScene(4);
+          }
+        });
+
+        document.getElementById('l4-sleigh')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'l4-tacho') return;
+          if (!s.iceMelted) {
+            SoundEngine.boing();
+            setDialog('Steinhart eingefroren! Wir brauchen den Turbo-Heizlüfter mit Strom.');
+          }
+        });
+      }
+
+      /* --- LEVEL 5 EVENTS --- */
+      else if (levelId === 5) {
+        const s = state.l5;
+        bindDistraction('l5-moon', 'Der Vollmond blinkt dir freundlich zu – perfekte Sicht auf dem Dach!', 'happy');
+        bindDistraction('l5-dish', '„Nordpol-WLAN“ – voller Empfang für digitale Wunschzettel!', 'happy');
+
+        document.getElementById('l5-shovel')?.addEventListener('click', () => {
+          s.shovelTaken = true;
+          addToInventory({ id: 'shovel', name: 'Schneeschaufel', icon: '🧹' });
+          setDialog('Du hast die „Schneeschaufel“ eingesammelt! Ran an den Schneehaufen!', 'happy');
+          renderScene(5);
+        });
+
+        document.getElementById('l5-chimney')?.addEventListener('click', () => {
+          if (!s.snowCleared) {
+            if (hasInInventory('shovel')) {
+              s.snowCleared = true;
+              removeFromInventory('shovel');
+              SoundEngine.action();
+              setDialog('Schipp, schipp! Darunter sitzt ein sprechendes Messing-Schloss! Klick es an!', 'surprised');
+              renderScene(5);
+            } else {
+              SoundEngine.boing();
+              setDialog('Zu viel Schnee! Nimm erst die Schneeschaufel am Dachrand links.');
+            }
+          } else if (!s.lockSolved) {
+            SoundEngine.click();
+            openPasswordModal();
+          }
+        });
+      }
+
+      /* --- LEVEL 6 EVENTS --- */
+      else if (levelId === 6) {
+        const s = state.l6;
+        bindDistraction('l6-cat', 'Miau-rrr... Die Katze schnarcht friedlich vor dem warmen Kaminfeuer.', 'happy');
+        bindDistraction('l6-clock', 'Tick-tack! Kurz vor Bescherung – schnell das letzte Zeichen sichern!');
+
+        document.getElementById('l6-star')?.addEventListener('click', () => {
+          s.starTaken = true;
+          addToInventory({ id: 'star', name: 'Baum-Stern', icon: '⭐' });
+          setDialog('Du hast den „Goldenen Baum-Stern“ vom Kaminsims genommen!', 'happy');
+          renderScene(6);
+        });
+
+        document.getElementById('l6-tree')?.addEventListener('click', () => {
+          if (!s.treeLit) {
+            if (hasInInventory('star')) {
+              s.treeLit = true;
+              removeFromInventory('star');
+              SoundEngine.found();
+              setDialog('Wunderschön! Der Baum leuchtet auf und zeigt Hinweis Nr. 1: eine goldene Glocke (🔔)!', 'happy');
+              renderScene(6);
+            } else {
+              SoundEngine.boing();
+              setDialog('Auf der Baumspitze fehlt noch der Goldene Stern! Schau mal auf dem Kaminsims.');
+            }
+          } else {
+            SoundEngine.click();
+            setDialog('Am beleuchteten Baum leuchtet Symbol-Hinweis Nr. 1: die Glocke (🔔)!');
+          }
+        });
+
+        document.getElementById('l6-stocking')?.addEventListener('click', () => {
+          s.stockingChecked = true;
+          SoundEngine.click();
+          setDialog('Im Kamin-Strumpf steckt Hinweis Nr. 2 für das Drehschloss: eine Zuckerstange (🍬)!', 'happy');
+        });
+
+        document.getElementById('l6-cookies')?.addEventListener('click', () => {
+          s.cookiesTaken = true;
+          addToInventory({ id: 'cookies', name: 'Keksteller', icon: '🍪' });
+          setDialog('Du hast den „Keksteller“ von der Kommode genommen! Stell ihn auf den Tisch neben die Milch!', 'happy');
+          renderScene(6);
+        });
+
+        document.getElementById('l6-table')?.addEventListener('click', () => {
+          if (!s.cookiesPlaced) {
+            if (hasInInventory('cookies')) {
+              s.cookiesPlaced = true;
+              removeFromInventory('cookies');
+              SoundEngine.action();
+              setDialog('Perfekt! Unter dem Teller erscheint eine kleine Notiz – Hinweis Nr. 3 ist der Keks (🍪)!', 'happy');
+              renderScene(6);
+            } else {
+              SoundEngine.boing();
+              setDialog('Neben das Glas Milch gehört noch der Keksteller von der Kommode rechts!');
+            }
+          } else {
+            SoundEngine.click();
+            setDialog('Die Notiz unter dem Keksteller zeigt Hinweis Nr. 3: den Keks (🍪)!');
+          }
+        });
+
+        document.getElementById('l6-chest')?.addEventListener('click', () => {
+          if (s.chestOpen) return;
+          SoundEngine.click();
+          openComboLockModal();
+        });
+      }
+    }
+
+    /* =========================================================
+       MINI-SPIEL 1 (LEVEL 3): ZAHLEN-KEYPAD (CODE: 435)
+       ========================================================= */
+    function openKeypadModal() {
+      const s = state.l3;
+      const render = (feedback = '') => {
+        const display = s.keypadInput.padEnd(3, '_').split('').join(' ');
+        const html = `
+          <div class="flex items-center justify-center gap-4 text-2xl bg-slate-950/70 border border-slate-700 rounded-2xl py-2.5 mb-3">
+            <span>🍪</span><span class="text-slate-500">–</span><span>🕯️</span><span class="text-slate-500">–</span><span>⭐</span>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm text-center mb-3">Gib die 3-stellige PIN passend zu den Symbolen ein (Buttons oder Tastatur):</p>
+          <div class="bg-slate-950 border-2 border-amber-400/60 rounded-2xl py-3 px-4 text-center font-mono text-3xl tracking-[0.35em] text-emerald-400 mb-3">
+            ${display}
+          </div>
+          ${feedback ? `<p class="text-center text-sm font-bold text-amber-300 mb-3">${feedback}</p>` : ''}
+          <div class="grid grid-cols-3 gap-2">
+            ${[1,2,3,4,5,6,7,8,9].map(n => `
+              <button data-key="${n}" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl py-3 font-display text-xl font-bold text-white cursor-pointer">${n}</button>
+            `).join('')}
+            <button data-key="clear" class="bg-red-900/70 hover:bg-red-800 border border-red-500/50 rounded-xl py-3 font-bold text-sm text-red-100 cursor-pointer">Löschen</button>
+            <button data-key="0" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl py-3 font-display text-xl font-bold text-white cursor-pointer">0</button>
+            <button data-key="enter" class="btn-gold rounded-xl py-3 font-display font-bold text-sm cursor-pointer">Prüfen</button>
+          </div>
+        `;
+        openPuzzleModal('keypad', '🔐 Keks-Tresor PIN', html);
+
+        els.puzzleModalBody.querySelectorAll('[data-key]').forEach(btn => {
+          btn.addEventListener('click', () => handleKeypadKey(btn.getAttribute('data-key'), render));
+        });
+      };
+      render();
+    }
+
+    function handleKeypadKey(key, rerender) {
+      const s = state.l3;
+      if (key === 'clear') {
+        SoundEngine.click();
+        s.keypadInput = '';
+        rerender();
+      } else if (key === 'enter') {
+        if (s.keypadInput === '435') {
+          s.safeOpen = true;
+          SoundEngine.found();
+          closePuzzleModal();
+          setDialog('KLACK! Der Keks-Tresor springt auf – klicke die funkelnde geheime Ziffer an!', 'happy');
+          renderScene(3);
+        } else {
+          SoundEngine.error();
+          s.keypadInput = '';
+          rerender('❌ Falsche PIN! Zähle nochmal: Lebkuchen im Ofen, brennende Kerzen und Sterne am Fenster.');
+        }
+      } else if (/^\d$/.test(key) && s.keypadInput.length < 3) {
+        SoundEngine.click();
+        s.keypadInput += key;
+        rerender();
+      }
+    }
+
+    /* =========================================================
+       MINI-SPIEL 2 (LEVEL 4): WATT-SICHERUNGSKASTEN (MAX 1000 W)
+       ========================================================= */
+    function openFuseboxModal() {
+      const s = state.l4;
+      const render = (feedback = '') => {
+        const totalWatts = s.switches.reduce((acc, sw) => acc + (sw.on ? sw.watts : 0), 0);
+        const heaterOn = s.switches.find(x => x.id === 'heater').on;
+        const pct = Math.min(100, Math.round((totalWatts / 1000) * 100));
+        s.powerReady = heaterOn && totalWatts <= 1000;
+
+        const html = `
+          <p class="text-slate-300 text-sm mb-3">
+            Maximale Belastung: <strong class="text-amber-300">1000 W</strong>! Schalte den <strong>Turbo-Heizlüfter (800 W)</strong> ein, ohne dass die Sicherung fliegt.
+          </p>
+          <div class="bg-slate-950 rounded-2xl p-3 border border-slate-700 mb-3">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">Aktuelle Gesamtlast</span>
+              <span class="${s.powerReady ? 'text-emerald-400' : totalWatts > 1000 ? 'text-red-400' : 'text-amber-300'}">${totalWatts} W / 1000 W</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full transition-all duration-300 ${s.powerReady ? 'bg-emerald-500' : totalWatts > 1000 ? 'bg-red-500' : 'bg-amber-400'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+          ${feedback ? `<p class="text-center text-xs sm:text-sm font-bold text-red-300 bg-red-950/60 border border-red-500/40 rounded-xl p-2 mb-3">${feedback}</p>` : ''}
+          <div class="flex flex-col gap-2 mb-4">
+            ${s.switches.map(sw => `
+              <button data-sw="${sw.id}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 transition cursor-pointer
+                ${sw.on ? 'bg-emerald-900/40 border-emerald-400 text-white' : 'bg-slate-800/80 border-slate-600 text-slate-300'}">
+                <span class="flex items-center gap-2 font-bold text-sm">
+                  <span>${sw.icon}</span> <span>${sw.name}</span>
+                  <span class="text-xs text-amber-300">(${sw.watts} W)</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sw.on ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}">
+                  ${sw.on ? 'EIN' : 'AUS'}
+                </span>
+              </button>
+            `).join('')}
+          </div>
+          ${s.powerReady ? `
+            <button id="fuse-done-btn" class="btn-gold w-full py-3 rounded-xl font-display font-bold text-base cursor-pointer">
+              ✅ Grünes Licht! Heizlüfter freigeben
+            </button>
+          ` : ''}
+        `;
+
+        openPuzzleModal('fusebox', '⚡ Nordpol-Sicherungskasten', html);
+
+        els.puzzleModalBody.querySelectorAll('[data-sw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sw = s.switches.find(x => x.id === btn.getAttribute('data-sw'));
+            if (!sw.on) {
+              const nextWatts = totalWatts + sw.watts;
+              if (nextWatts > 1000) {
+                SoundEngine.fuseBlow();
+                render(`⚡ BZZZT! Überlast (${nextWatts} W > 1000 W)! Schalte erst die Stromfresser aus!`);
+                return;
+              }
+            }
+            sw.on = !sw.on;
+            SoundEngine.click();
+            renderScene(4);
+            render();
+          });
+        });
+
+        document.getElementById('fuse-done-btn')?.addEventListener('click', () => {
+          SoundEngine.action();
+          closePuzzleModal();
+          setDialog('Grünes Licht! Klicke jetzt den Turbo-Heizlüfter im Raum an, um das Eis zu schmelzen!', 'happy');
+          renderScene(4);
+        });
+      };
+      render();
+    }
+
+    /* =========================================================
+       MINI-SPIEL 3 (LEVEL 5): TEXT-PASSWORT-RÄTSEL
+       ========================================================= */
+    function openPasswordModal() {
+      const render = (feedback = '') => {
+        const html = `
+          <div class="bg-slate-950/75 border border-amber-400/40 rounded-2xl p-4 mb-4 text-slate-100 text-sm sm:text-base italic leading-relaxed">
+            „Ich trag eine Karotte mitten im Gesicht, doch Suppe kochen kann ich nicht.<br>
+            Im Winter steh ich stolz im Schnee, doch scheint die Sonne, sag ich Ade!<br>
+            Wer bin ich?“
+          </div>
+          ${feedback ? `<p class="text-center text-sm font-bold text-amber-300 mb-3">${feedback}</p>` : ''}
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pw-input" type="text" autocomplete="off" placeholder="Lösungswort eintippen..."
+              class="flex-1 bg-slate-900 border-2 border-slate-600 focus:border-amber-400 outline-none rounded-xl px-4 py-3 text-white font-bold text-base" />
+            <button id="pw-submit" class="btn-gold px-6 py-3 rounded-xl font-display font-bold text-base cursor-pointer">
+              Prüfen
+            </button>
+          </div>
+        `;
+        openPuzzleModal('password', '🗣️ Sprechendes Messing-Schloss', html);
+        const inp = document.getElementById('pw-input');
+        setTimeout(() => inp?.focus(), 50);
+
+        const check = () => {
+          const val = (inp?.value || '').trim().toLowerCase();
+          const valid = ['schneemann', 'der schneemann', 'ein schneemann'];
+          if (valid.includes(val)) {
+            state.l5.lockSolved = true;
+            SoundEngine.found();
+            closePuzzleModal();
+            setDialog('PUFF! Die Schornstein-Klappe springt auf – klicke den leuchtenden Buchstaben an!', 'happy');
+            renderScene(5);
+          } else {
+            SoundEngine.error();
+            render('🤭 Das Schloss kichert: „Fast! Denk an drei weiße Kugeln im Garten mit einer Möhre als Nase...“');
+          }
+        };
+
+        document.getElementById('pw-submit')?.addEventListener('click', check);
+        inp?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') check();
+        });
+      };
+      render();
+    }
+
+    /* =========================================================
+       MINI-SPIEL 4 (LEVEL 6): 3-WALZEN-DREHSCHLOSS (🔔 - 🍬 - 🍪)
+       ========================================================= */
+    const COMBO_SYMBOLS = [
+      { icon: '🎄', label: 'Baum' },
+      { icon: '🔔', label: 'Glocke' },
+      { icon: '⭐', label: 'Stern' },
+      { icon: '🍬', label: 'Zuckerstange' },
+      { icon: '🍪', label: 'Keks' },
+      { icon: '⛄', label: 'Schneemann' }
+    ];
+
+    function openComboLockModal() {
+      const s = state.l6;
+      const render = (feedback = '') => {
+        const html = `
+          <p class="text-slate-300 text-sm mb-4 text-center">
+            Drehe die 3 Walzen auf die drei Symbol-Hinweise aus dem Wohnzimmer (Baum – Kamin-Strumpf – Tisch)!
+          </p>
+          ${feedback ? `<p class="text-center text-sm font-bold text-amber-300 mb-3">${feedback}</p>` : ''}
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            ${[0, 1, 2].map(wIdx => {
+              const sym = COMBO_SYMBOLS[s.wheels[wIdx]];
+              const labels = ['Walze 1', 'Walze 2', 'Walze 3'];
+              return `
+                <div class="bg-slate-950/80 border-2 border-amber-400/50 rounded-2xl p-2.5 flex flex-col items-center gap-2">
+                  <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">${labels[wIdx]}</span>
+                  <button data-wheel-up="${wIdx}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold cursor-pointer">▲</button>
+                  <button data-wheel-up="${wIdx}" class="text-4xl py-1 cursor-pointer" title="Weiterdrehen">${sym.icon}</button>
+                  <span class="text-xs text-slate-300 font-bold">${sym.label}</span>
+                  <button data-wheel-down="${wIdx}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold cursor-pointer">▼</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <button id="combo-submit" class="btn-gold w-full py-3.5 rounded-2xl font-display font-bold text-lg cursor-pointer">
+            🔓 Öffnen!
+          </button>
+        `;
+        openPuzzleModal('combo', '🎁 Master-Geschenk Drehschloss', html);
+
+        els.puzzleModalBody.querySelectorAll('[data-wheel-up]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-wheel-up'));
+            s.wheels[idx] = (s.wheels[idx] + 1) % COMBO_SYMBOLS.length;
+            SoundEngine.click();
+            render();
+          });
+        });
+        els.puzzleModalBody.querySelectorAll('[data-wheel-down]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-wheel-down'));
+            s.wheels[idx] = (s.wheels[idx] + COMBO_SYMBOLS.length - 1) % COMBO_SYMBOLS.length;
+            SoundEngine.click();
+            render();
+          });
+        });
+
+        document.getElementById('combo-submit')?.addEventListener('click', () => {
+          // Lösung: 🔔 (1), 🍬 (3), 🍪 (4)
+          if (s.wheels[0] === 1 && s.wheels[1] === 3 && s.wheels[2] === 4) {
+            s.chestOpen = true;
+            SoundEngine.found();
+            closePuzzleModal();
+            launchConfetti();
+            setDialog('KLACK! Mit Konfetti springt das große Master-Geschenk auf – klicke die letzte Ziffer an!', 'happy');
+            renderScene(6);
+          } else {
+            SoundEngine.error();
+            render('❌ Noch nicht ganz! Prüfe die 3 Hinweise: beleuchteter Baum, Kamin-Strumpf und Keks-Tisch.');
+          }
+        });
+      };
+      render();
+    }
+
+    /*************************************************************************
+     * 7. KOPIER-FUNKTION, KONFETTI, SCHNEE & TASTATURSTEUERUNG
+     *************************************************************************/
+    function copyFinalCode() {
+      const code = TARGET_CODE.join('');
+      const onSuccess = () => {
+        SoundEngine.pickup();
+        els.copyBtnText.textContent = `Kopiert! ✓ ${code}`;
+        setTimeout(() => { els.copyBtnText.textContent = 'Code kopieren'; }, 3000);
+      };
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) onSuccess();
+        } catch (e) {}
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(onSuccess).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function createSnow() {
+      const container = document.getElementById('snow-container');
+      for (let i = 0; i < 36; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = Math.random() * 4.5 + 2.5;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.animationDuration = `${Math.random() * 8 + 7}s`;
+        flake.style.animationDelay = `${Math.random() * -15}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#fde047', '#ef4444', '#10b981', '#ffffff', '#38bdf8', '#f472b6'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${Math.random() * 2.5 + 2.2}s`;
+        piece.style.animationDelay = `${Math.random() * 1.0}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5500);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.activePuzzleModal) return;
+      if (e.key === 'Escape') {
+        SoundEngine.click();
+        closePuzzleModal();
+        return;
+      }
+      if (state.activePuzzleModal === 'keypad') {
+        if (/^\d$/.test(e.key)) {
+          handleKeypadKey(e.key, () => openKeypadModal());
+        } else if (e.key === 'Backspace') {
+          state.l3.keypadInput = state.l3.keypadInput.slice(0, -1);
+          openKeypadModal();
+        } else if (e.key === 'Enter') {
+          handleKeypadKey('enter', (fb) => {
+            openKeypadModal();
+            if (fb) {
+              const p = document.createElement('p');
+              p.className = 'text-center text-sm font-bold text-amber-300 mb-3';
+              p.textContent = fb;
+              els.puzzleModalBody.insertBefore(p, els.puzzleModalBody.children[3]);
+            }
+          });
+        }
+      }
+    });
+
+    /*************************************************************************
+     * 8. EVENT-LISTENER INITIALISIEREN
+     *************************************************************************/
+    document.getElementById('btn-start').addEventListener('click', () => {
+      SoundEngine.init();
+      SoundEngine.pickup();
+      resetLevelFlags();
+      els.startScreen.classList.add('hidden');
+      els.gameScreen.classList.remove('hidden');
+      loadLevel(0);
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      SoundEngine.click();
+      setDialog(getDynamicHint(), 'normal');
+    });
+
+    els.btnSound.addEventListener('click', () => {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      els.btnSound.textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      if (SoundEngine.enabled) SoundEngine.click();
+    });
+
+    els.puzzleModalClose.addEventListener('click', () => {
+      SoundEngine.click();
+      closePuzzleModal();
+    });
+
+    els.btnNext.addEventListener('click', () => {
+      SoundEngine.click();
+      if (state.currentLevelIdx < LEVELS.length - 1) {
+        loadLevel(state.currentLevelIdx + 1);
+      } else {
+        showWinScreen();
+      }
+    });
+
+    els.btnCopy.addEventListener('click', copyFinalCode);
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      SoundEngine.click();
+      state.foundChars = [null, null, null, null, null, null];
+      resetLevelFlags();
+      els.winScreen.classList.add('hidden');
+      els.gameScreen.classList.remove('hidden');
+      loadLevel(0);
+    });
+
+    window.addEventListener('load', createSnow);
+  </script>
+</body>
+</html>
